@@ -54,6 +54,16 @@ Depois é só abrir pelo ícone **Teleprompter** na tela inicial. Arquivos envol
 - A ordem da lista é a de criação/importação e não muda quando você edita um roteiro.
 - Cada check guarda o horário. Na lista aparece "1º gravado às 14:32", e o botão **Ordem gravada** mostra os roteiros na ordem em que foram gravados. **Copiar** copia essa ordem como texto (bom para mandar para a edição). Desmarcar e marcar de novo põe o roteiro no fim da ordem.
 
+## Pastas
+
+- Cada roteiro pode ficar numa pasta (ex.: Curtos, Longos, Caixinha). Na lista, as pastas aparecem em ordem alfabética, com "Sem pasta" por último.
+- Tocar no nome da pasta abre ou fecha a pasta. Ao lado do nome aparece quantos já foram gravados (ex.: 3/12).
+- O **+** de cada pasta cria um roteiro novo dentro dela.
+- No editor, o campo **Pasta** troca a pasta do roteiro ou cria uma nova (**+ Nova pasta…**).
+- Ao importar, o campo **Pasta** coloca todos os roteiros importados nela.
+- **Gravado, próximo roteiro** continua na mesma pasta. Só quando ela acaba passa para as outras.
+- Em **Ordem gravada**, a lista fica sem pastas, na sequência em que foram gravados.
+
 ## Importar vários roteiros
 
 Em **Roteiros › Importar › Escolher arquivos**, selecione vários arquivos de uma vez (Word `.docx`, PDF ou `.txt`).
