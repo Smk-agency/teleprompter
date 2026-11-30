@@ -1051,7 +1051,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-11-30e"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-11-30f"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1388,15 +1388,99 @@ function tabletLive(){var d=LIVE.tablet;return isOn(d)&&d.dev!==DEVICE?d:null}
 function controllerLive(){var d=LIVE.controller;return isOn(d)&&d.dev!==DEVICE?d:null}
 
 var CMD={n:0,last:null};
+/* ======================================================================
+   LIGAÇÃO DIRETA (provisória): tela e controle conversam aparelho a aparelho
+   pelo PeerJS, sem gastar gravações do Firebase. Os roteiros continuam vindo do Firebase.
+   ====================================================================== */
+var PEER_SRC="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js";
+var P2P={peer:null,conns:[],id:"smktp-"+ROOT.replace(/[^a-z0-9]+/gi,"-")+"-x9q4",timer:0,retryT:0,role:null};
+P2P.live=function(){return P2P.conns.filter(function(c){return c.open})};
+P2P.ok=function(){return P2P.live().length>0};
+P2P.sendAll=function(m){P2P.live().forEach(function(c){try{c.send(m)}catch(e){}})};
+P2P.state=function(st){P2P.sendAll({type:"state",d:st})};
+P2P.ctrl=function(){P2P.sendAll({type:"ctrl",d:{dev:DEVICE,seen:Date.now()}})};
+P2P.cmd=function(d){
+  if(role!=="controle"||!P2P.ok())return false;
+  if(d.a==="load"){var s=store.scripts.filter(function(x){return x.id===d.id})[0];if(s){d.text=s.text;d.title=s.title}}
+  P2P.sendAll({type:"cmd",d:d});return true;
+};
+P2P.onData=function(m){
+  if(!m||typeof m!=="object")return;
+  var d=m.d&&typeof m.d==="object"?m.d:{};
+  if(m.type==="state"&&role==="controle"){d.seen=Date.now();LIVE.tablet=d;LIVE.tabletAt=Date.now();fire("live")}
+  else if(m.type==="ctrl"&&role==="tablet"){d.seen=Date.now();LIVE.controller=d;fire("live")}
+  else if(m.type==="hello"&&role==="tablet"){T.doPub()}
+  else if(m.type==="cmd"&&role==="tablet"){
+    if(d.a==="load"&&typeof d.id==="string"&&typeof d.text==="string"){
+      /* leva o texto junto: edições feitas enquanto o Firebase não grava também chegam na tela */
+      var s=store.scripts.filter(function(x){return x.id===d.id})[0];
+      if(s){s.text=d.text;if(typeof d.title==="string")s.title=d.title}
+      else store.scripts.push({id:d.id,title:String(d.title||""),text:d.text,updated:Date.now(),done:0,pos:0,grupo:""});
+    }
+    T.onCmd(d);
+  }
+};
+P2P.track=function(c){
+  P2P.conns.push(c);
+  c.on("data",P2P.onData);
+  c.on("open",function(){
+    if(role==="controle"){try{c.send({type:"hello"})}catch(e){}P2P.ctrl()}
+    else if(role==="tablet")T.doPub();
+    fire("live");
+  });
+  c.on("close",function(){P2P.conns=P2P.conns.filter(function(x){return x!==c});fire("live")});
+  c.on("error",function(){});
+};
+P2P.dial=function(){
+  if(!P2P.peer||!P2P.peer.open)return;
+  P2P.conns.forEach(function(c){if(!c.open)try{c.close()}catch(e){}});
+  P2P.conns=P2P.conns.filter(function(c){return c.open});
+  if(P2P.ok())return;
+  try{P2P.track(P2P.peer.connect(P2P.id,{reliable:true}))}catch(e){}
+};
+P2P.start=function(r){
+  P2P.stop();P2P.role=r;
+  loadLib(PEER_SRC).then(function(){
+    if(role!==r||P2P.role!==r||!window.Peer)return;
+    var pe;
+    if(r==="tablet"){
+      pe=new window.Peer(P2P.id,{debug:0});
+      pe.on("connection",function(c){P2P.track(c)});
+      pe.on("error",function(e){
+        /* o nome ainda está preso a uma sessão anterior: tenta de novo em instantes */
+        if(e&&(e.type==="unavailable-id"||e.type==="network"||e.type==="server-error"||e.type==="socket-error")){
+          clearTimeout(P2P.retryT);P2P.retryT=setTimeout(function(){if(role==="tablet")P2P.start("tablet")},5000);
+        }
+      });
+    }else{
+      pe=new window.Peer({debug:0});
+      pe.on("open",P2P.dial);
+      pe.on("error",function(){});
+      P2P.timer=setInterval(function(){if(!P2P.ok())P2P.dial()},4000);
+    }
+    pe.on("disconnected",function(){try{if(!pe.destroyed)pe.reconnect()}catch(e){}});
+    P2P.peer=pe;
+  }).catch(function(){});
+};
+P2P.stop=function(){
+  clearInterval(P2P.timer);clearTimeout(P2P.retryT);P2P.role=null;
+  P2P.conns.forEach(function(c){try{c.close()}catch(e){}});P2P.conns=[];
+  if(P2P.peer){try{P2P.peer.destroy()}catch(e){}}P2P.peer=null;
+};
+window.addEventListener("pagehide",function(){P2P.stop()});
+
 function cmd(a,extra){
-  if(NET.state!=="ok")return;
   var d={a:a,id:DEVICE+"-"+(++CMD.n),from:DEVICE,t:Date.now()};
   if(extra)for(var k in extra)d[k]=extra[k];
+  if(P2P.cmd(d))return;
+  if(NET.state!=="ok")return;
   ref("live/cmd").set(d).catch(writeErr);
 }
 function heartbeat(){
-  if(NET.state!=="ok"||!role||document.hidden)return;
-  if(role==="controle")track(ref("live/controller").set({dev:DEVICE,seen:Date.now()})).catch(writeErr);
+  if(!role||document.hidden)return;
+  if(role==="controle")P2P.ctrl();
+  if(NET.state!=="ok")return;
+  if(role==="controle"&&!P2P.ok())track(ref("live/controller").set({dev:DEVICE,seen:Date.now()})).catch(writeErr);
   if(role==="tablet")T.pub(true);
 }
 setInterval(heartbeat,30000);
@@ -1467,16 +1551,18 @@ T.setText=function(text,keep){
 /* publica o estado do tablet: na hora em mudanças, a cada 1 s enquanto rola */
 T.doPub=function(){
   T.pubTimer=0;T.pubLast=Date.now();T.lastPubPos=T.pos;
-  if(NET.state!=="ok"||role!=="tablet")return;
+  if(role!=="tablet")return;
   var moving=T.playing&&T.max>0;
-  track(ref("live/tablet").set({
+  var st=({
     dev:DEVICE,seen:Date.now(),playing:T.playing,counting:T.counting,
     pos:Math.round((T.max?T.pos/T.max:0)*10000)/10000,
     rate:moving?T.pxs()/T.max:0,
     para:T.paraAt(),n:T.paras.length,lines:T.lh?Math.round(T.max/T.lh*10)/10:0,sid:T.sid||null,
     speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,flip:T.st.flip,countdown:T.st.countdown,ver:APP_VER,vw:window.innerWidth,vh:window.innerHeight,
     guide:T.st.guide,kind:T.st.kind
-  })).catch(writeErr);
+  });
+  P2P.state(st);
+  if(NET.state==="ok"&&!P2P.ok())track(ref("live/tablet").set(st)).catch(writeErr);
 };
 T.pub=function(force){
   var gap=force?250:5000,now=Date.now(),due=T.pubLast+gap;
@@ -1581,7 +1667,7 @@ T.status=function(){
   if(NET.state==="denied"){st="off";tx="Firebase recusou o acesso"}
   else if(NET.state==="off"){st="off";tx="Sem conexão"}
   else if(NET.state==="wait"){st="wait";tx="Conectando"}
-  else if(quotaHit()){st="off";tx="Limite do Firebase atingido"}
+  else if(quotaHit()&&!c){st="off";tx="Limite do Firebase atingido"}
   else if(c){st="live";tx="Controle conectado"}
   else{st="wait";tx="Sem controle"}
   p.dataset.s=st;t.textContent=tx;
@@ -1893,7 +1979,7 @@ C.renderRemote=function(){
   if(NET.state==="denied"){st="off";tx="Firebase recusou o acesso"}
   else if(NET.state==="off"){st="off";tx="Sem conexão"}
   else if(NET.state==="wait"){st="wait";tx="Conectando"}
-  else if(quotaHit()){st="off";tx="Limite do Firebase atingido"}
+  else if(quotaHit()&&!p){st="off";tx="Limite do Firebase atingido"}
   else if(!p){st="wait";tx="Procurando tela de leitura"}
   else{st="live";tx="Tela conectada"}
   $("#cPill").dataset.s=st;$("#cPillT").textContent=tx;
@@ -1908,7 +1994,7 @@ C.renderRemote=function(){
     var pre=document.createElement("pre");pre.textContent=RULE;rHint.appendChild(pre);
   }else if(NET.state==="off"){
     rHint.hidden=false;rHint.textContent="Sem conexão com o Firebase. Você ainda pode escrever roteiros neste aparelho.";
-  }else if(quotaHit()){
+  }else if(quotaHit()&&!p){
     rHint.hidden=false;rHint.classList.add("bad");
     rHint.textContent="O Firebase (plano gratuito) atingiu o limite de gravações do dia, então os aparelhos não conseguem conversar. O limite volta sozinho por volta das 5h (horário de Brasília).";
   }else if(!p){
@@ -2384,8 +2470,10 @@ function enter(r){
   try{if(location.hash.slice(1)!==r)history.replaceState(null,"","#"+r)}catch(e){}
   picker.hidden=true;
   if(r==="tablet")T.start();else C.start();
+  P2P.start(r);
 }
 function leave(){
+  P2P.stop();
   if(role==="tablet")T.stop();
   if(role==="controle")C.stop();
   role=null;ls.set("tp:role",null);
