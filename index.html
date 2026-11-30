@@ -560,6 +560,124 @@ dialog.modal::backdrop{background:rgba(3,5,12,.7);-webkit-backdrop-filter:blur(6
 .pb{border-radius:12px}
 .pb[aria-pressed="true"]{background:var(--grad)}
 #tPlay{background:var(--grad);box-shadow:var(--glow)}
+
+/* =====================================================================
+   VISUAL 4: vidro (glass), brilhos e luz que segue o dedo/mouse
+   ===================================================================== */
+:root{
+  --glass:linear-gradient(160deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.03) 45%,rgba(255,255,255,.045) 100%);
+  --glass-edge:linear-gradient(150deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 32%,rgba(255,255,255,.02) 60%,rgba(140,160,255,.32) 100%);
+  --glass-blur:blur(22px) saturate(165%);
+  --hi:inset 0 1px 0 rgba(255,255,255,.12);
+}
+/* textura fina de "vidro fosco" por cima do fundo */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* aurora também atrás do controle, mais calma */
+.aurora.soft i{opacity:.34}
+.aurora.soft i:nth-child(3){opacity:.16}
+.aurora.soft::after{opacity:.6}
+
+/* superfícies de vidro com borda iluminada */
+.card,.pick,.live{position:relative}
+.card,.pick,dialog.modal,.tabs,#toast,.live{isolation:isolate}
+@media (min-width:980px){#pRemote,#pList{position:sticky}}
+.card,.pick{background:var(--glass),rgba(14,19,34,.42);border-color:transparent;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--hi),0 24px 50px -24px rgba(0,0,0,.75),0 2px 6px -2px rgba(0,0,0,.4)}
+.card::before,.pick::before,dialog.modal::before,.tabs::before,#toast::after,.live::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:var(--glass-edge);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* luz que acompanha o mouse/dedo */
+.card::after,.pick::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(124,150,255,.13),transparent 45%)}
+.card:hover::after,.pick:hover::after,.card.lit::after{opacity:1}
+.pick{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.pick:hover{transform:translateY(-3px);box-shadow:var(--hi),0 30px 60px -24px rgba(60,80,200,.55)}
+
+/* botões de vidro */
+.btn{background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03));border-color:rgba(255,255,255,.12);box-shadow:var(--hi),0 6px 16px -10px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn:hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border-color:rgba(255,255,255,.22)}
+.btn.ghost,.btn.danger{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent}
+/* brilho que passa nos botões principais */
+.btn.primary,.play:not([data-on="1"]){background-image:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.32) 50%,transparent 62%),var(--grad);
+  background-size:260% 100%,100% 100%;background-repeat:no-repeat;background-position:130% 0,0 0;animation:sheen 5.5s ease-in-out infinite;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 6px rgba(20,10,80,.25),0 14px 34px -12px rgba(98,110,255,.85)}
+.btn.primary:hover:not(:disabled),.play:not([data-on="1"]):hover{background-image:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.32) 50%,transparent 62%),var(--grad);background-size:260% 100%,100% 100%;background-repeat:no-repeat}
+@keyframes sheen{0%,62%{background-position:130% 0,0 0}100%{background-position:-30% 0,0 0}}
+.play[data-on="1"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 36px -12px rgba(245,150,61,.75)}
+.play:active{transform:scale(.985)}
+.donext{background:linear-gradient(180deg,rgba(43,212,154,.17),rgba(43,212,154,.07))}
+
+/* marca com reflexo */
+.mark{position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--glow)}
+.mark::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.45),transparent 48%);pointer-events:none}
+
+/* pílula de status de vidro */
+.pill{box-shadow:var(--hi)}
+
+/* topo e abas: vidro flutuante */
+#ctl>.top{background:linear-gradient(180deg,rgba(9,12,24,.72),rgba(9,12,24,.5));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom-color:rgba(255,255,255,.08)}
+@media (max-width:979px){
+  .tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;gap:4px;border:0;border-radius:24px;
+    background:var(--glass),rgba(12,16,30,.62);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:var(--hi),0 20px 44px -14px rgba(0,0,0,.85)}
+  .tabs button{border-radius:18px;min-height:52px}
+  .tabs button[aria-selected="true"]{background:linear-gradient(135deg,rgba(79,123,255,.4),rgba(122,92,255,.3));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px -8px rgba(91,124,255,.8)}
+  #ctl{padding-bottom:104px}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+
+/* campos e itens da lista */
+.item .open{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));box-shadow:var(--hi);transition:border-color .15s,background .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.item .open:hover{transform:translateX(2px)}
+.item .open[aria-current="true"]{background:linear-gradient(135deg,rgba(79,123,255,.22),rgba(122,92,255,.12));border-color:rgba(124,150,255,.5)}
+.chk{box-shadow:var(--hi)}
+textarea.script,textarea.imp{background:rgba(3,6,14,.45);box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.seg{box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.ol{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))}
+
+/* controles deslizantes (barras) */
+input[type=range]{accent-color:#7C8CFF}
+@supports (-webkit-appearance:none){
+  .card input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+  .card input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,rgba(124,150,255,.55),rgba(139,92,246,.45)) 0/var(--fill,0%) 100% no-repeat,rgba(255,255,255,.09);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+  .card input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;border:0;
+    background:radial-gradient(circle at 35% 30%,#fff,#DDE3FF 60%,#AEB9FF);box-shadow:0 0 0 4px rgba(124,150,255,.25),0 4px 12px rgba(0,0,0,.5);transition:box-shadow .15s,transform .15s}
+  .card input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12);box-shadow:0 0 0 7px rgba(124,150,255,.28),0 4px 14px rgba(0,0,0,.5)}
+  .card input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(255,255,255,.09)}
+  .card input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:linear-gradient(90deg,#5B7CFF,#8B5CF6)}
+  .card input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(124,150,255,.25)}
+}
+
+/* janelas e aviso de vidro */
+dialog.modal{background:var(--glass),rgba(14,18,32,.78);border-color:transparent;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%)}
+dialog.modal[open]{animation:pop-in .32s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes pop-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%)}
+#toast{background:var(--glass),rgba(16,22,38,.7);border-color:transparent;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-radius:16px}
+
+/* prévia ao vivo: borda de vidro e leve reflexo */
+.live{border-color:transparent;box-shadow:0 0 0 1px rgba(124,150,255,.18),0 22px 48px -20px rgba(91,124,255,.65)}
+.live::before{background:linear-gradient(150deg,rgba(160,180,255,.6),rgba(255,255,255,.05) 40%,rgba(139,92,246,.5))}
+.live .lv-scr::after{content:"";position:absolute;left:0;right:0;top:0;height:42%;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent)}
+
+/* tela de leitura: barras de vidro sobre o texto */
+.pb{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.pb[aria-pressed="true"]{background:linear-gradient(135deg,#4F7BFF,#7A5CFF)}
+#tPlay{background:linear-gradient(135deg,#4F7BFF,#7A5CFF);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -10px rgba(98,110,255,.8)}
+#prog{background:linear-gradient(90deg,#4F7BFF,#8B5CF6);box-shadow:0 0 12px rgba(124,150,255,.8)}
+
+/* navegadores sem vidro: fundo sólido para manter a leitura */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.pick{background:rgba(18,23,40,.96)}
+  dialog.modal{background:rgba(16,20,34,.98)}
+  .tabs{background:rgba(12,16,30,.97)}
+}
+@media (prefers-reduced-motion: reduce){
+  .btn.primary,.play,dialog.modal[open]{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -642,6 +760,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.7);-webkit-backdrop-filter:blur(6
 
 <!-- ============ Controle ============ -->
 <section id="ctl" hidden>
+  <div class="aurora soft" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>SMK</small></div>
     <div class="top-r">
@@ -826,6 +945,20 @@ var ONLINE_MS=30000;                   // aparelho sem sinal há mais que isso =
 var RULE="match /teleprompter/{doc=**} {\n  allow read, write: if request.auth != null;\n}";
 
 var $=function(s,r){return (r||document).querySelector(s)};
+/* vidro: luz que segue o mouse/dedo nos cartões e barras preenchidas */
+(function(){
+  function spot(e){
+    var c=e.target&&e.target.closest?e.target.closest(".card,.pick"):null;if(!c)return;
+    var r=c.getBoundingClientRect();
+    c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");
+    if(e.type==="pointerdown"&&e.pointerType!=="mouse"){c.classList.add("lit");clearTimeout(c._lt);c._lt=setTimeout(function(){c.classList.toggle("lit",false)},700)}
+  }
+  document.addEventListener("pointermove",function(e){if(e.pointerType==="mouse")spot(e)},{passive:true});
+  document.addEventListener("pointerdown",spot,{passive:true});
+  function fill(el){var mn=+el.min||0,mx=+el.max||100,v=+el.value;el.style.setProperty("--fill",((v-mn)/(mx-mn||1)*100).toFixed(1)+"%")}
+  document.addEventListener("input",function(e){if(e.target&&e.target.type==="range")fill(e.target)},true);
+  setInterval(function(){var a=document.querySelectorAll(".card input[type=range]");for(var i=0;i<a.length;i++)if(a[i].offsetParent)fill(a[i])},200);
+})();
 var toastT=0;
 function toast(msg){
   var t=document.getElementById("toast");if(!t)return;
