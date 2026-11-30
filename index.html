@@ -18,6 +18,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 /* Mesmos tokens do SMK OS. Controle: 3 colunas no computador (roteiros | editor | controle), abas no celular. Tablet: tela preta cheia com linha de leitura. */
 :root{
@@ -1014,7 +1015,8 @@ var FIREBASE_CONFIG={
   projectId:"smk-agency",
   storageBucket:"smk-agency.firebasestorage.app",
   messagingSenderId:"52150937801",
-  appId:"1:52150937801:web:21fd07b3e2e71cd84ec518"
+  appId:"1:52150937801:web:21fd07b3e2e71cd84ec518",
+  databaseURL:"https://smk-agency-default-rtdb.firebaseio.com"
 };
 var ROOT="teleprompter/smk";           // documento raiz deste app no Firestore
 var ONLINE_MS=75000;                   // aparelho sem sinal há mais que isso = desconectado
@@ -1051,7 +1053,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-11-30f"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-11-30g"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1285,6 +1287,9 @@ var ready=new Promise(function(res){
   }catch(e){netFail(e);res(false)}
 });
 function ref(p){return fdb.doc(ROOT+"/"+p)}
+/* estado ao vivo (tela, controle, comandos) fica no Realtime Database: não tem limite diário de gravações */
+function lref(p){return firebase.database().ref(ROOT+"/"+p)}
+function liveErr(e){console.warn("Realtime Database:",e)}
 
 /* ---------- Roteiros ---------- */
 var store={scripts:[],loaded:false,mode:"wait",slow:false,saving:false,writeError:null};
@@ -1369,16 +1374,16 @@ ready.then(function(ok){
   },function(e){clearTimeout(t);netFail(e);useLocal()});
 
   /* tempo real: estado do tablet, sinal do controle */
-  ref("live/tablet").onSnapshot(function(s){LIVE.tablet=s.exists?s.data():null;LIVE.tabletAt=Date.now();fire("live")},function(e){netFail(e)});
-  ref("live/controller").onSnapshot(function(s){LIVE.controller=s.exists?s.data():null;fire("live")},function(e){netFail(e)});
+  lref("live/tablet").on("value",function(s){var d=s.val();if(d&&P2P.ok()&&role==="controle")return;LIVE.tablet=d;LIVE.tabletAt=Date.now();fire("live")},liveErr);
+  lref("live/controller").on("value",function(s){var d=s.val();if(d&&P2P.ok()&&role==="tablet")return;LIVE.controller=d;fire("live")},liveErr);
   var first=true;
-  ref("live/cmd").onSnapshot(function(s){
-    var d=s.exists?s.data():null;
+  lref("live/cmd").on("value",function(s){
+    var d=s.val();
     if(first){first=false;CMD.last=d&&d.id;return}
     if(!d||d.id===CMD.last)return;
     CMD.last=d.id;
     if(role==="tablet"&&d.from!==DEVICE&&Date.now()-num(d.t,0)<20000)T.onCmd(d);
-  },function(e){netFail(e)});
+  },liveErr);
   heartbeat();
 });
 setInterval(function(){fire("live")},5000);
@@ -1474,13 +1479,13 @@ function cmd(a,extra){
   if(extra)for(var k in extra)d[k]=extra[k];
   if(P2P.cmd(d))return;
   if(NET.state!=="ok")return;
-  ref("live/cmd").set(d).catch(writeErr);
+  lref("live/cmd").set(d).catch(liveErr);
 }
 function heartbeat(){
   if(!role||document.hidden)return;
   if(role==="controle")P2P.ctrl();
   if(NET.state!=="ok")return;
-  if(role==="controle"&&!P2P.ok())track(ref("live/controller").set({dev:DEVICE,seen:Date.now()})).catch(writeErr);
+  if(role==="controle"&&!P2P.ok())lref("live/controller").set({dev:DEVICE,seen:Date.now()}).catch(liveErr);
   if(role==="tablet")T.pub(true);
 }
 setInterval(heartbeat,30000);
@@ -1562,7 +1567,7 @@ T.doPub=function(){
     guide:T.st.guide,kind:T.st.kind
   });
   P2P.state(st);
-  if(NET.state==="ok"&&!P2P.ok())track(ref("live/tablet").set(st)).catch(writeErr);
+  if(NET.state==="ok"&&!P2P.ok())lref("live/tablet").set(st).catch(liveErr);
 };
 T.pub=function(force){
   var gap=force?250:5000,now=Date.now(),due=T.pubLast+gap;
@@ -1699,7 +1704,7 @@ T.exitFs=function(){
 };
 T.loadCfg=function(){
   /* retoma ajustes e roteiro do último uso: do Firebase, senão deste aparelho */
-  var p=(NET.state==="ok")?ref("live/tablet").get().then(function(s){return s.exists?s.data():null},function(){return null}):Promise.resolve(null);
+  var p=(NET.state==="ok")?lref("live/tablet").get().then(function(s){return s.val()},function(){return null}):Promise.resolve(null);
   return p.then(function(d){
     d=d||ls.get("tp:cfg",null);
     if(d&&typeof d==="object"){
@@ -1724,7 +1729,7 @@ T.start=function(){
 T.stop=function(){
   T.on=false;cancelAnimationFrame(T.raf);clearInterval(T.cdTimer);clearTimeout(T.uiTimer);clearTimeout(T.pubTimer);
   T.playing=false;T.counting=false;cd.classList.remove("on");tabEl.hidden=true;T.unlock();T.exitFs();
-  if(NET.state==="ok")ref("live/tablet").set({seen:0,playing:false,counting:false},{merge:true}).catch(function(){});
+  if(NET.state==="ok")lref("live/tablet").update({seen:0,playing:false,counting:false}).catch(function(){});
 };
 onEvt("store",function(){if(role==="tablet")T.sync()});
 onEvt("live",function(){if(role==="tablet")T.status()});
@@ -2384,7 +2389,7 @@ document.addEventListener("keydown",function(e){
 C.start=function(){ctl.hidden=false;C.setTab(C.tab);C.loadEditor();C.renderStore();heartbeat()};
 C.stop=function(){
   C.flush();ctl.hidden=true;
-  if(NET.state==="ok")ref("live/controller").set({dev:DEVICE,seen:0}).catch(function(){});
+  if(NET.state==="ok")lref("live/controller").set({dev:DEVICE,seen:0}).catch(function(){});
 };
 onEvt("store",function(){if(role==="controle")C.renderStore()});
 onEvt("live",function(){if(role==="controle"){C.renderRemote();C.renderList()}});
