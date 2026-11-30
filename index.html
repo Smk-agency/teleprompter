@@ -79,7 +79,7 @@ code{font-family:var(--font-mono);font-size:.85em}
 .hint pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:8px;font-family:var(--font-mono);font-size:.8rem}
 .sw{position:relative;width:50px;height:30px;flex:none}
 .sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-.sw span{position:absolute;inset:0;background:var(--surface3);border:1px solid var(--line);border-radius:99px;transition:background .15s}
+.sw span{pointer-events:none;position:absolute;inset:0;background:var(--surface3);border:1px solid var(--line);border-radius:99px;transition:background .15s}
 .sw span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
 .sw input:checked + span{background:var(--brand);border-color:transparent}
 .sw input:checked + span::after{transform:translateX(20px);background:#fff}
