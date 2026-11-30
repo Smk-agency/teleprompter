@@ -27,6 +27,10 @@ No controle, **Tipo de tela** troca o tipo a distância e **Altura da linha de l
 
 ## Mover o texto
 
+- O quadro **Agora na tela** do controle é uma cópia exata da tela de leitura, com o mesmo tamanho de tela, fonte, margem e linha de leitura, só que em escala. Ele mostra o texto inteiro do jeito que a pessoa está vendo.
+- **Tocar numa linha** da cópia faz a tela de leitura colocar exatamente essa linha na faixa de leitura.
+- O botão de ampliar (canto do quadro) abre a cópia em tela cheia no controle, com Iniciar/Pausar e trecho anterior/próximo.
+
 - **No controle:** arraste o dedo para cima ou para baixo na prévia **Agora na tela**, como num touchpad. No computador, a roda do mouse sobre a prévia faz o mesmo.
 - **Na tela de leitura:** arraste o próprio texto (solta com embalo) ou use a roda do mouse.
 - Também continuam valendo a barra **Posição**, os botões de trecho e a lista de **Trechos**. Todos os pulos deslizam suavemente em vez de saltar.

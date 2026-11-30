@@ -299,6 +299,7 @@ h1,h2,h3{letter-spacing:-.015em}
 .ic-list{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E")}
 .ic-copy{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E")}
 .ic-folder{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z'/%3E%3C/svg%3E")}
+.ic-expand{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E")}
 .ic-donext{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12.5l4 4L15 8.5M15 17h6M18 14l3 3-3 3'/%3E%3C/svg%3E")}
 
 .ic-qr{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Cpath d='M14 14h3v3M21 14v.01M14 21h3M20 17v4h1'/%3E%3C/svg%3E")}
@@ -712,6 +713,30 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 .pasta select option{background:#141a2b;color:var(--ink)}
 .pasta.imp{margin:0;flex:1 1 180px}
 .pasta.imp input{max-width:none}
+/* réplica da tela de leitura no controle */
+.lv-scr.rep-on{padding:26px 10px 12px;min-height:0;display:flex;align-items:center;justify-content:center}
+.lv-scr.rep-on .lv-cur,.lv-scr.rep-on .lv-next,.lv-scr.rep-on .lv-grip{display:none}
+.rep{display:none;position:relative;flex:none;overflow:hidden;border-radius:10px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 30px -12px rgba(0,0,0,.9)}
+.rep-on .rep{display:block}
+.rep-in{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:var(--font-read);color:#fff;pointer-events:none}
+.rep-text{position:absolute;left:0;right:0;top:0;font-weight:700;line-height:1.4;will-change:transform}
+.rep-text p{margin:0 0 .9em;white-space:pre-wrap;overflow-wrap:break-word}
+.rep-dim{position:absolute;left:0;right:0;top:0;height:var(--g);background:linear-gradient(to bottom,rgba(0,0,0,.82),rgba(0,0,0,.5) 70%,rgba(0,0,0,.4))}
+.rep-band{position:absolute;left:0;right:0;top:var(--g);height:var(--lh);background:rgba(91,140,255,.14);border-top:3px solid rgba(91,140,255,.9);border-bottom:3px solid rgba(91,140,255,.9)}
+.rep.tap{animation:reptap .45s ease-out}
+@keyframes reptap{0%{box-shadow:0 0 0 3px rgba(124,150,255,.9)}100%{box-shadow:0 0 0 1px rgba(255,255,255,.14)}}
+.lv-exp{flex:none;width:30px;height:30px;padding:0;margin:-4px -6px -4px 0;border:0;border-radius:8px;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer}
+.lv-exp.ic::before{width:15px;height:15px}
+.lv-exp:hover{background:rgba(255,255,255,.14)}
+.repfull{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;gap:10px;background:rgba(4,6,14,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.repfull[hidden]{display:none}
+.rf-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rf-top b{font-family:var(--font-display);font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-host{flex:1;min-height:0;display:flex}
+.rf-host .lv-scr{flex:1;min-height:0;border-radius:18px;background:#000;border:1px solid rgba(124,150,255,.25)}
+.rf-bot{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
+.rf-bot .btn{min-height:56px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -844,8 +869,8 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
       <button class="btn primary ic ic-qr qrwait" id="qrBtn2" type="button" hidden>Mostrar QR code para conectar a tela</button>
       <div class="live" id="rLive" hidden>
         <div class="lv-bar"><i id="lvBar"></i></div>
-        <div class="lv-scr" id="lvPad" title="Arraste para cima ou para baixo para mover o texto"><span class="lv-tip" aria-hidden="true">↕ arraste para mover o texto</span><span class="lv-grip" aria-hidden="true"></span><p class="lv-cur"><span id="lvCur"></span></p><p class="lv-next" id="lvNext"></p></div>
-        <div class="lv-meta"><b id="lvState" data-on="0"><i></i><span>Agora na tela</span></b><span id="lvPos"></span></div>
+        <div class="lv-scr" id="lvPad" title="Arraste para cima ou para baixo para mover o texto"><span class="lv-tip" aria-hidden="true" id="lvTip">↕ arraste para mover o texto</span><div class="rep" id="rep" aria-hidden="true"><div class="rep-in" id="repIn"><div class="rep-text" id="repText"></div><div class="rep-dim"></div><div class="rep-band"></div></div></div><span class="lv-grip" aria-hidden="true"></span><p class="lv-cur"><span id="lvCur"></span></p><p class="lv-next" id="lvNext"></p></div>
+        <div class="lv-meta"><b id="lvState" data-on="0"><i></i><span>Agora na tela</span></b><span id="lvPos"></span><button class="lv-exp ic ic-expand" id="lvExp" type="button" aria-label="Ver a tela de leitura grande" title="Ver grande"></button></div>
       </div>
       <fieldset id="rSet" disabled>
         <button class="play" id="rPlay" type="button" data-on="0">
@@ -972,6 +997,11 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
   <div id="cd"><div id="cdn">3</div><p>Toque no texto para pausar.</p></div>
 </section>
 
+<div class="repfull" id="repFull" hidden role="dialog" aria-label="Tela de leitura ao vivo">
+  <div class="rf-top"><b id="rfTitle"></b><button class="btn sm" id="rfClose" type="button">Fechar</button></div>
+  <div class="rf-host" id="repHost"></div>
+  <div class="rf-bot"><button class="btn ic ic-prev" id="rfPrev" type="button">Trecho</button><button class="btn primary" id="rfPlay" type="button">Iniciar</button><button class="btn ic ic-next" id="rfNext" type="button">Trecho</button></div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
@@ -1021,7 +1051,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-11-30b"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-11-30c"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1429,7 +1459,7 @@ T.doPub=function(){
     pos:Math.round((T.max?T.pos/T.max:0)*10000)/10000,
     rate:moving?T.pxs()/T.max:0,
     para:T.paraAt(),n:T.paras.length,lines:T.lh?Math.round(T.max/T.lh*10)/10:0,sid:T.sid||null,
-    speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,flip:T.st.flip,countdown:T.st.countdown,ver:APP_VER,
+    speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,flip:T.st.flip,countdown:T.st.countdown,ver:APP_VER,vw:window.innerWidth,vh:window.innerHeight,
     guide:T.st.guide,kind:T.st.kind
   }).catch(function(e){if(/permission/.test(e&&e.code))netFail(e)});
 };
@@ -1646,7 +1676,7 @@ document.addEventListener("keydown",function(e){
   else if(k==="ArrowUp"){e.preventDefault();T.apply("speed",T.st.speed+1)}
   else if(k==="ArrowDown"){e.preventDefault();T.apply("speed",T.st.speed-1)}
 });
-window.addEventListener("resize",function(){if(T.on)T.reflow(function(){})});
+window.addEventListener("resize",function(){if(T.on){T.reflow(function(){});T.pub(true)}});
 document.addEventListener("visibilitychange",function(){if(T.on&&document.visibilityState==="visible")T.lock()});
 try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(T.on)T.reflow(function(){})})}catch(e){}
 
@@ -1664,6 +1694,7 @@ C.cur=function(){return store.scripts.filter(function(x){return x.id===C.sel})[0
 C.setTab=function(t){
   C.tab=t;ls.set("tp:tab",t);shell.dataset.tab=t;
   $$("#cTabs button").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===t))});
+  setTimeout(function(){REP.k=0;C.repFit();C.repPos()},0);
 };
 C.loadEditor=function(){
   var s=C.cur();C.dirty=false;C.fillGroups();
@@ -1839,6 +1870,7 @@ C.tick=function(){
   if(C.fresh("seek"))R.seek.value=Math.round(pos*1000);
   RO.seek.textContent=num(p.n,0)?("Trecho "+(num(p.para,0)+1)+" de "+p.n+" · "+Math.round(pos*100)+"%"):"Sem texto";
   if(!C.pad)$("#lvBar").style.width=Math.round(pos*100)+"%";
+  C.repPos();
   C.raf=requestAnimationFrame(C.tick);
 };
 C.renderRemote=function(){
@@ -1960,7 +1992,68 @@ C.renderLive=function(p,s){
   st.lastChild.textContent=p.counting?"Contagem":(p.playing?"Ao vivo":"Pausado");
   $("#lvPos").textContent=titleOf(s).slice(0,34)+" · "+(i+1)+"/"+paras.length;
   if(!C.pad)$("#lvBar").style.width=Math.round(C.estPos(p)*100)+"%";
+  $("#rfTitle").textContent=titleOf(s);
+  $("#rfPlay").textContent=p.counting?"Contagem…":(p.playing?"Pausar":"Iniciar");
+  C.repRender(p,s);
 };
+/* réplica exata da tela de leitura: mesmo tamanho de tela, fonte, margem e linha, só que em escala */
+var REP={on:false,key:"",k:0,max:0,maxOk:false,g:0,lh:0,vw:0,vh:0};
+C.repRender=function(p,s){
+  var pad=$("#lvPad"),ok=!!(p&&s&&num(p.vw,0)>0&&num(p.vh,0)>0);
+  pad.classList.toggle("rep-on",ok);REP.on=ok;
+  $("#lvTip").textContent=ok?"arraste para mover · toque numa linha para ir até ela":"↕ arraste para mover o texto";
+  if(!ok)return;
+  var vw=num(p.vw,0),vh=num(p.vh,0),size=num(p.size,56),margin=num(p.margin,6),guide=num(p.guide,34),align=p.align==="left"?"left":"center";
+  var key=[s.id,s.updated,s.text.length,vw,vh,size,margin,guide,align].join("|");
+  if(key!==REP.key){
+    REP.key=key;REP.vw=vw;REP.vh=vh;REP.maxOk=false;REP.k=0;
+    REP.g=Math.round(vh*guide/100);REP.lh=Math.round(size*1.4);
+    var ri=$("#repIn"),rt=$("#repText");
+    ri.style.width=vw+"px";ri.style.height=vh+"px";
+    ri.style.setProperty("--g",REP.g+"px");ri.style.setProperty("--lh",REP.lh+"px");
+    rt.style.fontSize=size+"px";rt.style.textAlign=align;
+    rt.style.padding=REP.g+"px "+margin+"% "+Math.round(vh*0.7)+"px";
+    rt.textContent="";
+    splitParas(s.text).forEach(function(t){var e=document.createElement("p");e.textContent=t;rt.appendChild(e)});
+  }
+  C.repFit();C.repPos();
+};
+C.repFit=function(){
+  if(!REP.on)return;
+  var pad=$("#lvPad"),full=!$("#repFull").hidden;
+  var w=pad.clientWidth-20;if(w<=0)return;
+  var maxH=full?pad.clientHeight-40:Math.min(window.innerHeight*0.5,440);
+  var k=Math.min(w/REP.vw,maxH/REP.vh);
+  if(Math.abs(k-REP.k)<0.0005)return;
+  REP.k=k;
+  $("#repIn").style.transform="scale("+k+")";
+  var b=$("#rep");b.style.width=Math.round(REP.vw*k)+"px";b.style.height=Math.round(REP.vh*k)+"px";
+};
+C.repPos=function(f){
+  if(!REP.on)return;
+  var rt=$("#repText");
+  /* mede sempre: a fonte de leitura pode terminar de carregar depois e mudar a quebra de linha */
+  var hh=rt.offsetHeight;if(!hh)return;REP.max=Math.max(0,hh-REP.g-Math.round(REP.vh*0.7)-REP.lh);REP.maxOk=true;
+  if(!REP.k)C.repFit();
+  if(f===undefined){var p=tabletLive();f=(C.pad&&Date.now()-C.pad.t<1200)?C.pad.f:(p?C.estPos(p):0)}
+  rt.style.transform="translate3d(0,"+(-f*REP.max).toFixed(1)+"px,0)";
+};
+/* toque numa linha da réplica: a tela coloca essa linha exatamente na faixa de leitura */
+C.repTap=function(e){
+  if(!REP.on||!REP.maxOk||!REP.max||!REP.k)return;
+  var r=$("#repIn").getBoundingClientRect(),y=(e.clientY-r.top)/REP.k;
+  if(y<0||y>REP.vh)return;
+  var cy=y+padBase()*REP.max,ps=$("#repText").children,el=null;
+  for(var i=0;i<ps.length;i++){if(ps[i].offsetTop<=cy)el=ps[i];else break}
+  if(!el)return;
+  var nl=Math.max(1,Math.round(el.offsetHeight/REP.lh)),ln=clamp(Math.floor((cy-el.offsetTop)/REP.lh),0,nl-1);
+  C.pad={done:true,f:padBase(),t:Date.now()};
+  padSet((el.offsetTop+ln*REP.lh-REP.g)/REP.max);
+  var fl=$("#rep");fl.classList.remove("tap");void fl.offsetWidth;fl.classList.add("tap");
+  clearTimeout(C.tapT);C.tapT=setTimeout(function(){fl.classList.remove("tap")},500);
+};
+window.addEventListener("resize",function(){REP.k=0;C.repFit();C.repPos()});
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){REP.maxOk=false;C.repPos()})}catch(e){}
 C.renderKind=function(id){
   id=id||"tablet";
   $$("#rKind .kchip").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.kind===id))});
@@ -1969,6 +2062,18 @@ C.renderKind=function(id){
 
 /* Gravado, próximo: marca o roteiro que está no tablet e manda o próximo da lista que ainda não foi gravado. */
 var dnT=0;
+C.repOpen=function(on){
+  var pad=$("#lvPad"),full=$("#repFull");
+  if(on){$("#repHost").appendChild(pad);full.hidden=false;document.documentElement.style.overflow="hidden"}
+  else{$("#rLive").insertBefore(pad,$("#rLive .lv-meta"));full.hidden=true;document.documentElement.style.overflow=""}
+  REP.k=0;setTimeout(function(){C.repFit();C.repPos()},0);
+};
+$("#lvExp").addEventListener("click",function(){C.repOpen(true)});
+$("#rfClose").addEventListener("click",function(){C.repOpen(false)});
+$("#rfPlay").addEventListener("click",function(){cmd(C.playing?"pause":"play")});
+$("#rfPrev").addEventListener("click",function(){cmd("step",{v:-1})});
+$("#rfNext").addEventListener("click",function(){cmd("step",{v:1})});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#repFull").hidden)C.repOpen(false)});
 $("#rDoneNext").addEventListener("click",function(){
   var p=tabletLive(),cur=(p&&p.sid)||C.sel,b=this;
   if(!cur)return;
@@ -2108,8 +2213,9 @@ R.seek.addEventListener("input",function(){touch("seek");send.seek(Number(R.seek
 C.reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 var PAD_PX=22,lvPad=$("#lvPad");
 function padLines(){var p=tabletLive();var l=p&&num(p.lines,0);return l>0?l:Math.max(1,num(p&&p.n,1)*3)}
+function pxToF(px){return (REP.on&&REP.maxOk&&REP.max&&REP.k)?px/REP.k/REP.max:px/PAD_PX/padLines()}
 function padSet(f){
-  f=clamp(f,0,1);C.pad.f=f;touch("seek");
+  f=clamp(f,0,1);C.pad.f=f;touch("seek");C.repPos(f);
   R.seek.value=Math.round(f*1000);$("#lvBar").style.width=(f*100).toFixed(1)+"%";
   send.pad(f);
 }
@@ -2126,12 +2232,13 @@ lvPad.addEventListener("pointermove",function(e){
   var dy=e.clientY-d.y0;if(Math.abs(dy)>3)d.moved=true;
   var now=performance.now(),dt=Math.max(1,now-d.lt);
   d.vy=d.vy*0.6+((e.clientY-d.ly)/dt)*0.4;d.ly=e.clientY;d.lt=now;d.t=Date.now();
-  if(d.moved)padSet(d.f0-dy/PAD_PX/padLines());
+  if(d.moved)padSet(d.f0-pxToF(dy));
 });
 function padEnd(e){
   var d=C.pad;if(!d||d.id!==e.pointerId||d.done)return;
   d.done=true;lvPad.classList.toggle("drag",false);
-  if(d.moved&&performance.now()-d.lt<90&&Math.abs(d.vy)>0.3)padSet(d.f-d.vy*260/PAD_PX/padLines());
+  if(d.moved&&performance.now()-d.lt<90&&Math.abs(d.vy)>0.3)padSet(d.f-pxToF(d.vy*260));
+  if(!d.moved&&e.type==="pointerup")C.repTap(e);
   d.t=Date.now();
   setTimeout(function(){if(C.pad===d)C.pad=null},1200);
 }
@@ -2141,7 +2248,7 @@ lvPad.addEventListener("wheel",function(e){
   if(rSet.disabled)return;e.preventDefault();
   var f=padBase(),px=e.deltaY*(e.deltaMode===1?PAD_PX:1);
   var d=C.pad&&!C.pad.done?C.pad:(C.pad={done:true,f:f,t:Date.now()});
-  d.t=Date.now();padSet(f+px/PAD_PX/padLines()*0.5);
+  d.t=Date.now();padSet(f+(REP.on?pxToF(px):pxToF(px)*0.5));
   clearTimeout(C.wheelT);C.wheelT=setTimeout(function(){if(C.pad===d)C.pad=null},1200);
 },{passive:false});
 function bump(k,d,min,max,fmt){var v=clamp(Number(R[k].value)+d,min,max);R[k].value=v;RO[k].textContent=fmt(v);touch(k);send[k](v)}
