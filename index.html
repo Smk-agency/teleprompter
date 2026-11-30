@@ -996,6 +996,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
+var APP_VER="2026-11-30a"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1390,7 +1391,7 @@ T.doPub=function(){
     pos:Math.round((T.max?T.pos/T.max:0)*10000)/10000,
     rate:moving?T.pxs()/T.max:0,
     para:T.paraAt(),n:T.paras.length,lines:T.lh?Math.round(T.max/T.lh*10)/10:0,sid:T.sid||null,
-    speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,flip:T.st.flip,countdown:T.st.countdown,
+    speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,flip:T.st.flip,countdown:T.st.countdown,ver:APP_VER,
     guide:T.st.guide,kind:T.st.kind
   }).catch(function(e){if(/permission/.test(e&&e.code))netFail(e)});
 };
@@ -1514,6 +1515,7 @@ T.onCmd=function(d){
     case "step":T.step(num(d.v,1)<0?-1:1);break;
     case "set":if(typeof d.k==="string")T.apply(d.k,d.v);break;
     case "load":if(typeof d.id==="string")T.load(d.id);break;
+    case "reload":if(!T.playing&&!T.counting)reloadApp();break;
   }
 };
 T.lock=function(){try{if("wakeLock" in navigator)navigator.wakeLock.request("screen").then(function(l){T.wl=l}).catch(function(){})}catch(e){}};
@@ -1782,6 +1784,12 @@ C.renderRemote=function(){
     rHint.hidden=false;rHint.textContent="Sem conexão com o Firebase. Você ainda pode escrever roteiros neste aparelho.";
   }else if(!p){
     rHint.hidden=false;rHint.textContent="Nenhuma tela de leitura conectada. Escaneie o QR code com a câmera do aparelho, ou abra este mesmo link nele e escolha Tela de leitura.";
+  }else if(p.ver!==APP_VER){
+    rHint.hidden=false;
+    if(p.ver){
+      rHint.textContent="Atualizando a tela de leitura para a versão nova…";
+      if(!p.playing&&!p.counting&&C.reloadAsked!==p.dev+p.ver){C.reloadAsked=p.dev+p.ver;cmd("reload")}
+    }else rHint.textContent="A tela de leitura está com uma versão antiga do app, por isso alguns botões não respondem. Nela, feche o app e abra de novo (ou recarregue a página).";
   }else rHint.hidden=true;
 
   var send=$("#cSend"),onTablet=!!(p&&p.sid&&p.sid===C.sel);
@@ -2125,6 +2133,22 @@ $("#instBtn").addEventListener("click",A.click);
 $("#instBtn2").addEventListener("click",A.click);
 $("#instX").addEventListener("click",function(){var d=$("#instD");if(d.close)d.close();else d.removeAttribute("open")});
 A.render();
+/* versão nova publicada: a tela recarrega quando estiver parada; o controle recarrega se não estiver editando */
+function reloadApp(){try{sessionStorage.setItem("tp:reloaded",String(Date.now()))}catch(e){}location.reload()}
+function checkUpdate(){
+  if(location.protocol!=="https:"&&location.hostname!=="localhost")return;
+  /* não recarrega de novo logo em seguida (o site pode demorar uns minutos para servir a versão nova) */
+  try{if(Date.now()-Number(sessionStorage.getItem("tp:reloaded")||0)<180000)return}catch(e){}
+  fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){
+    var m=t.match(/var APP_VER="([^"]+)"/);if(!m||m[1]===APP_VER)return;
+    if(role==="tablet"){if(!T.playing&&!T.counting)reloadApp()}
+    else if(role==="controle"){var a=document.activeElement,tg=a&&a.tagName,typing=tg==="TEXTAREA"||(tg==="INPUT"&&/^(text|search)$/.test(a.type));if(!typing)reloadApp();else toast("Versão nova do app: recarregue quando terminar de editar")}
+    else reloadApp();
+  }).catch(function(){});
+}
+setInterval(checkUpdate,90000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")checkUpdate()});
+setTimeout(checkUpdate,5000);
 if("serviceWorker" in navigator&&location.protocol==="https:"){
   window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(e){console.warn("SW:",e)})});
 }

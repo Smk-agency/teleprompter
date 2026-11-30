@@ -94,3 +94,7 @@ E confira em Authentication › Settings › Authorized domains se `smk-agency.g
 ## Publicação
 
 GitHub Pages, branch `main`, pasta raiz. Um único `index.html`, sem build.
+
+A cada publicação, troque `APP_VER` no `index.html`. Telas e controles abertos checam o site a cada 90 s e quando voltam para a frente.
+Com versão nova, a tela de leitura recarrega sozinha quando está parada, e o controle recarrega se ninguém estiver digitando.
+O controle também pede para a tela se atualizar quando ela está numa versão diferente.
