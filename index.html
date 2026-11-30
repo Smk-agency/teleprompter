@@ -685,6 +685,11 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 .ord .seg button{min-height:32px;padding:5px 12px;font-size:.84rem}
 .item .open .no.rk{color:var(--live);font-size:.74rem}
 .item .open .rkb{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:99px;background:var(--live-dim);border:1px solid rgba(43,212,154,.3);color:var(--live);font-weight:700;font-size:.72rem;font-style:normal}
+/* de cabeça pra baixo: progresso e dica ficam do lado certo para quem lê */
+#tab.flip #prog{top:auto;bottom:0}
+#tab.flip #tHint{top:auto;bottom:calc(var(--g) / 2);transform:translateY(50%) rotate(180deg)}
+#tab.flip #cd>*{transform:rotate(180deg)}
+.glass+.glass{margin-top:10px}
 </style>
 </head>
 <body>
@@ -725,6 +730,10 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
     <label class="glass rise" for="kMirror">
       <span class="gt"><strong>Teleprompter com vidro</strong><span>Uso com o suporte de vidro na frente da câmera: o texto aparece espelhado.</span></span>
       <span class="sw"><input type="checkbox" id="kMirror"><span></span></span>
+    </label>
+    <label class="glass rise" for="kFlip">
+      <span class="gt"><strong>De cabeça pra baixo</strong><span>Para quando o aparelho fica montado invertido no suporte: o texto gira e fica certo para quem lê.</span></span>
+      <span class="sw"><input type="checkbox" id="kFlip"><span></span></span>
     </label>
   </div>
 </section>
@@ -861,6 +870,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
           <div class="seg" id="rAlign"><button type="button" data-v="center" aria-pressed="true">Centro</button><button type="button" data-v="left" aria-pressed="false">Esquerda</button></div>
         </div>
         <div class="frow"><label class="lbl" for="rMirror">Espelhar texto</label><span class="sw"><input type="checkbox" id="rMirror"><span></span></span></div>
+        <div class="frow"><label class="lbl" for="rFlip">De cabeça pra baixo</label><span class="sw"><input type="checkbox" id="rFlip"><span></span></span></div>
         <div class="frow"><label class="lbl" for="rCount">Contagem 3, 2, 1</label><span class="sw"><input type="checkbox" id="rCount"><span></span></span></div>
       </fieldset>
       <h3 class="sec">Trechos</h3>
@@ -918,7 +928,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
     <div class="grp">
       <button class="pb" id="tSwitch" type="button">Trocar modo</button>
       <button class="pb" id="tRestart" type="button">Início</button>
-      <button class="pb" id="tMirror" type="button" aria-pressed="false">Espelho</button>
+      <button class="pb" id="tMirror" type="button" aria-pressed="false">Espelho</button><button class="pb" id="tFlip" type="button" aria-pressed="false" title="Cabeça pra baixo">Girar</button>
       <button class="pb" id="tSm" type="button" aria-label="Diminuir texto">A−</button>
       <button class="pb" id="tBig" type="button" aria-label="Aumentar texto">A+</button>
       <button class="pb" id="tFs" type="button">Tela cheia</button>
@@ -986,7 +996,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,countdown:true,guide:34,kind:"tablet"};
+var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
 var KINDS=[
@@ -1011,6 +1021,7 @@ var SET={
   margin:function(v){return clamp(Math.round(num(v,6)),0,20)},
   align:function(v){return v==="left"?"left":"center"},
   mirror:function(v){return !!v},
+  flip:function(v){return !!v},
   countdown:function(v){return !!v}
 };
 function splitParas(t){
@@ -1042,7 +1053,8 @@ function splitScripts(raw){
   var seps=lines.filter(function(l){return IMP_SEP.test(l)}).length;
   var heads=lines.filter(isHead).length;
   var out=[];
-  if(seps>0||heads>=2){
+  var first=lines.filter(function(l){return l.trim()})[0]||"";
+  if(seps>0||heads>=2||(heads===1&&isHead(first))){
     var cur=null;
     var push=function(){if(cur){var b=impTidy(cur.lines.join("\n"));if(b)out.push({title:cur.title,text:b})}cur=null};
     lines.forEach(function(l){
@@ -1326,8 +1338,10 @@ T.applyStyle=function(){
   textEl.style.fontSize=T.st.size+"px";
   textEl.style.textAlign=T.st.align;
   textEl.style.padding=T.g+"px "+T.st.margin+"% "+Math.round(window.innerHeight*0.7)+"px";
-  stage.style.transform=T.st.mirror?"scaleX(-1)":"";
+  stage.style.transform=T.st.flip?(T.st.mirror?"scaleY(-1)":"rotate(180deg)"):(T.st.mirror?"scaleX(-1)":"");
+  tabEl.classList.toggle("flip",!!T.st.flip);
   tMirror.setAttribute("aria-pressed",String(T.st.mirror));
+  $("#tFlip").setAttribute("aria-pressed",String(!!T.st.flip));
   tSpeed.value=T.st.speed;tSpeedO.textContent=T.st.speed;
 };
 T.recalc=function(){
@@ -1376,7 +1390,7 @@ T.doPub=function(){
     pos:Math.round((T.max?T.pos/T.max:0)*10000)/10000,
     rate:moving?T.pxs()/T.max:0,
     para:T.paraAt(),n:T.paras.length,lines:T.lh?Math.round(T.max/T.lh*10)/10:0,sid:T.sid||null,
-    speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,countdown:T.st.countdown,
+    speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,flip:T.st.flip,countdown:T.st.countdown,
     guide:T.st.guide,kind:T.st.kind
   }).catch(function(e){if(/permission/.test(e&&e.code))netFail(e)});
 };
@@ -1525,6 +1539,7 @@ T.loadCfg=function(){
     /* o tipo escolhido na entrada deste aparelho vale mais que o último ajuste salvo */
     if(T.pendingKind){T.apply("kind",T.pendingKind);T.pendingKind=null}
     if(T.pendingMirror!==null&&T.pendingMirror!==undefined){T.apply("mirror",T.pendingMirror);T.pendingMirror=null}
+    if(T.pendingFlip!==null&&T.pendingFlip!==undefined){T.apply("flip",T.pendingFlip);T.pendingFlip=null}
     T.pub(true);
   });
 };
@@ -1553,7 +1568,7 @@ stage.addEventListener("pointermove",function(e){
   if(e.pointerId!==T.pid)return;
   var dy=e.clientY-T.y0;
   if(Math.abs(dy)>8)T.moved=true;
-  if(T.moved)T.pos=clamp(T.p0-dy,0,T.max);
+  if(T.moved)T.pos=clamp(T.p0-(T.st.flip?-dy:dy),0,T.max);
   var now=performance.now(),dt=Math.max(1,now-T.ty);
   T.vy=T.vy*0.6+((e.clientY-T.ly)/dt)*0.4;T.ty=now;T.ly=e.clientY;
 });
@@ -1563,7 +1578,7 @@ function endPtr(e){
   T.pid=null;T.moved=false;T.last=performance.now();
   if(!tap){
     /* solta com embalo: o texto continua um pouco e para suave */
-    if(performance.now()-T.ty<90&&Math.abs(T.vy)>0.3)T.goTo(T.pos-T.vy*260);
+    if(performance.now()-T.ty<90&&Math.abs(T.vy)>0.3)T.goTo(T.pos-(T.st.flip?-T.vy:T.vy)*260);
     T.pub(true);return}
   if(!tabEl.classList.contains("ui")&&e.clientY>window.innerHeight*0.78){T.showUI(T.playing);return}
   T.toggle();
@@ -1574,6 +1589,7 @@ stage.addEventListener("pointercancel",endPtr);
 tPlay.addEventListener("click",function(){T.toggle()});
 $("#tRestart").addEventListener("click",function(){T.goTo(0);T.setPlaying(T.playing)});
 tMirror.addEventListener("click",function(){T.apply("mirror",!T.st.mirror)});
+$("#tFlip").addEventListener("click",function(){T.apply("flip",!T.st.flip)});
 $("#tSm").addEventListener("click",function(){T.apply("size",T.st.size-4)});
 $("#tBig").addEventListener("click",function(){T.apply("size",T.st.size+4)});
 $("#tSpdD").addEventListener("click",function(){T.apply("speed",T.st.speed-1);T.showUI(T.playing)});
@@ -1793,6 +1809,7 @@ C.renderRemote=function(){
   C.renderKind(p.kind);
   $$("#rAlign button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===p.align))});
   if(C.fresh("mirror"))$("#rMirror").checked=!!p.mirror;
+  if(C.fresh("flip"))$("#rFlip").checked=!!p.flip;
   if(C.fresh("countdown"))$("#rCount").checked=!!p.countdown;
   if(playing&&!C.raf)C.raf=requestAnimationFrame(C.tick);
 };
@@ -2033,6 +2050,7 @@ $("#rSizeD").addEventListener("click",function(){bump("size",-4,28,140,function(
 $("#rSizeU").addEventListener("click",function(){bump("size",4,28,140,function(v){return v+" px"})});
 $$("#rAlign button").forEach(function(b){b.addEventListener("click",function(){cmd("set",{k:"align",v:b.dataset.v})})});
 $("#rMirror").addEventListener("change",function(e){touch("mirror");cmd("set",{k:"mirror",v:e.target.checked})});
+$("#rFlip").addEventListener("change",function(e){touch("flip");cmd("set",{k:"flip",v:e.target.checked})});
 $("#rCount").addEventListener("change",function(e){touch("countdown");cmd("set",{k:"countdown",v:e.target.checked})});
 rPlay.addEventListener("click",function(){cmd(C.playing?"pause":"play")});
 $("#rPrev").addEventListener("click",function(){cmd("step",{v:-1})});
@@ -2156,11 +2174,11 @@ function renderKinds(){
     b.addEventListener("click",function(){chooseKind(k.id)});
     g.appendChild(b);
   });
-  var cfg=ls.get("tp:cfg",null);$("#kMirror").checked=!!(cfg&&cfg.mirror);
+  var cfg=ls.get("tp:cfg",null);$("#kMirror").checked=!!(cfg&&cfg.mirror);$("#kFlip").checked=!!(cfg&&cfg.flip);
 }
 function chooseKind(id){
   ls.set("tp:kind",id);
-  T.pendingKind=id;T.pendingMirror=$("#kMirror").checked;
+  T.pendingKind=id;T.pendingMirror=$("#kMirror").checked;T.pendingFlip=$("#kFlip").checked;
   enter("tablet");
 }
 $$(".pick").forEach(function(b){b.addEventListener("click",function(){

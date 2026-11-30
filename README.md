@@ -22,7 +22,7 @@ Ao escolher **Tela de leitura**, o app pergunta o tipo de tela e ajusta tamanho 
 | Computador | notebook ou monitor | 60 px | 16% | 30% |
 | TV ou monitor grande | 32″ ou mais | 110 px | 10% | 38% |
 
-A opção **Teleprompter com vidro** liga o texto espelhado. O aparelho lembra o tipo escolhido.
+A opção **Teleprompter com vidro** liga o texto espelhado. A opção **De cabeça pra baixo** gira o texto 180° para aparelhos montados invertidos; ligada junto com o espelho, vira só o espelho vertical. Dá para trocar no controle (**De cabeça pra baixo**) ou no botão **Girar** da tela de leitura. O aparelho lembra o tipo escolhido.
 No controle, **Tipo de tela** troca o tipo a distância e **Altura da linha de leitura** move a linha para perto da câmera.
 
 ## Mover o texto
