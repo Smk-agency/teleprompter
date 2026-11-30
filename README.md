@@ -10,6 +10,21 @@ Link único: https://smk-agency.github.io/teleprompter/
 2. No celular (ou computador), abra o mesmo link e escolha **Celular**.
 3. Quando aparecer "Tablet conectado" no controle, é só gravar.
 
+## Tipos de tela de leitura
+
+Ao escolher **Tela de leitura**, o app pergunta o tipo de tela e ajusta tamanho do texto, margem e altura da linha de leitura:
+
+| Tipo | Referência | Texto | Margem | Linha |
+|---|---|---|---|---|
+| Celular | 5″ a 7″ | 40 px | 4% | 24% |
+| Tablet | 8″ a 11″ | 56 px | 6% | 34% |
+| Tablet grande | 12″ a 13″ | 72 px | 8% | 34% |
+| Computador | notebook ou monitor | 60 px | 16% | 30% |
+| TV ou monitor grande | 32″ ou mais | 110 px | 10% | 38% |
+
+A opção **Teleprompter com vidro** liga o texto espelhado. O aparelho lembra o tipo escolhido.
+No controle, **Tipo de tela** troca o tipo a distância e **Altura da linha de leitura** move a linha para perto da câmera.
+
 ## Conectar um tablet pelo QR code
 
 No celular, toque em **QR do tablet** (topo do controle) ou em **Mostrar QR code para o tablet** (aparece quando nenhum tablet está conectado).
