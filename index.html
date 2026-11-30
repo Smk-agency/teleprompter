@@ -1017,7 +1017,7 @@ var FIREBASE_CONFIG={
   appId:"1:52150937801:web:21fd07b3e2e71cd84ec518"
 };
 var ROOT="teleprompter/smk";           // documento raiz deste app no Firestore
-var ONLINE_MS=30000;                   // aparelho sem sinal há mais que isso = desconectado
+var ONLINE_MS=75000;                   // aparelho sem sinal há mais que isso = desconectado
 var RULE="match /teleprompter/{doc=**} {\n  allow read, write: if request.auth != null;\n}";
 
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -1051,7 +1051,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-11-30c"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-11-30d"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1254,8 +1254,15 @@ function onEvt(k,f){emitters[k].push(f)}
 var fdb=null,role=null;
 var NET={state:"wait",error:null};   // wait | ok | denied | off
 var LIVE={tablet:null,tabletAt:0,controller:null};
+function writeErr(e){
+  var code=e&&e.code||"";
+  if(/permission/.test(code))netFail(e);
+  else if(/resource-exhausted/.test(code)){NET.quota=Date.now();fire("live")}
+}
+function quotaHit(){return NET.quota&&Date.now()-NET.quota<120000}
 function netFail(e){
   var code=e&&e.code||"";
+  if(/resource-exhausted/.test(code)){NET.quota=Date.now();fire("store");fire("live");return}
   NET.state=/permission/.test(code)?"denied":"off";
   NET.error=code||String(e);
   console.warn("Firebase:",e);
@@ -1377,14 +1384,14 @@ function cmd(a,extra){
   if(NET.state!=="ok")return;
   var d={a:a,id:DEVICE+"-"+(++CMD.n),from:DEVICE,t:Date.now()};
   if(extra)for(var k in extra)d[k]=extra[k];
-  ref("live/cmd").set(d).catch(function(e){if(/permission/.test(e&&e.code))netFail(e)});
+  ref("live/cmd").set(d).catch(writeErr);
 }
 function heartbeat(){
-  if(NET.state!=="ok"||!role)return;
-  if(role==="controle")ref("live/controller").set({dev:DEVICE,seen:Date.now()}).catch(function(){});
+  if(NET.state!=="ok"||!role||document.hidden)return;
+  if(role==="controle")ref("live/controller").set({dev:DEVICE,seen:Date.now()}).catch(writeErr);
   if(role==="tablet")T.pub(true);
 }
-setInterval(heartbeat,10000);
+setInterval(heartbeat,30000);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")heartbeat()});
 
 /* ======================================================================
@@ -1461,10 +1468,10 @@ T.doPub=function(){
     para:T.paraAt(),n:T.paras.length,lines:T.lh?Math.round(T.max/T.lh*10)/10:0,sid:T.sid||null,
     speed:T.st.speed,size:T.st.size,margin:T.st.margin,align:T.st.align,mirror:T.st.mirror,flip:T.st.flip,countdown:T.st.countdown,ver:APP_VER,vw:window.innerWidth,vh:window.innerHeight,
     guide:T.st.guide,kind:T.st.kind
-  }).catch(function(e){if(/permission/.test(e&&e.code))netFail(e)});
+  }).catch(writeErr);
 };
 T.pub=function(force){
-  var gap=force?150:1000,now=Date.now(),due=T.pubLast+gap;
+  var gap=force?250:5000,now=Date.now(),due=T.pubLast+gap;
   if(now>=due){clearTimeout(T.pubTimer);T.doPub();return}
   if(T.pubTimer&&T.pubDue<=due)return;
   clearTimeout(T.pubTimer);T.pubDue=due;T.pubTimer=setTimeout(T.doPub,due-now);
@@ -1504,7 +1511,6 @@ T.loop=function(t){
     if(T.playing)T.tgt=Math.min(T.max,T.tgt+T.pxs()*dt);
     T.pos+=(T.tgt-T.pos)*(1-Math.exp(-dt*9));
     if(Math.abs(T.tgt-T.pos)<0.6){T.pos=T.tgt;T.tgt=null;T.pub(true)}
-    else T.pub(true);
   }
   else if(T.playing&&!(T.pid!==null&&T.moved)){
     T.pos+=T.pxs()*dt;
@@ -1567,6 +1573,7 @@ T.status=function(){
   if(NET.state==="denied"){st="off";tx="Firebase recusou o acesso"}
   else if(NET.state==="off"){st="off";tx="Sem conexão"}
   else if(NET.state==="wait"){st="wait";tx="Conectando"}
+  else if(quotaHit()){st="off";tx="Limite do Firebase atingido"}
   else if(c){st="live";tx="Controle conectado"}
   else{st="wait";tx="Sem controle"}
   p.dataset.s=st;t.textContent=tx;
@@ -1878,6 +1885,7 @@ C.renderRemote=function(){
   if(NET.state==="denied"){st="off";tx="Firebase recusou o acesso"}
   else if(NET.state==="off"){st="off";tx="Sem conexão"}
   else if(NET.state==="wait"){st="wait";tx="Conectando"}
+  else if(quotaHit()){st="off";tx="Limite do Firebase atingido"}
   else if(!p){st="wait";tx="Procurando tela de leitura"}
   else{st="live";tx="Tela conectada"}
   $("#cPill").dataset.s=st;$("#cPillT").textContent=tx;
@@ -1892,6 +1900,9 @@ C.renderRemote=function(){
     var pre=document.createElement("pre");pre.textContent=RULE;rHint.appendChild(pre);
   }else if(NET.state==="off"){
     rHint.hidden=false;rHint.textContent="Sem conexão com o Firebase. Você ainda pode escrever roteiros neste aparelho.";
+  }else if(quotaHit()){
+    rHint.hidden=false;rHint.classList.add("bad");
+    rHint.textContent="O Firebase (plano gratuito) atingiu o limite de gravações do dia, então os aparelhos não conseguem conversar. O limite volta sozinho por volta das 5h (horário de Brasília).";
   }else if(!p){
     rHint.hidden=false;rHint.textContent="Nenhuma tela de leitura conectada. Escaneie o QR code com a câmera do aparelho, ou abra este mesmo link nele e escolha Tela de leitura.";
   }else if(p.ver!==APP_VER){
@@ -2201,8 +2212,8 @@ $("#cSwitch").addEventListener("click",function(){leave()});
 
 function touch(k){C.touch[k]=Date.now()}
 var send={};
-["speed","size","margin","guide"].forEach(function(k){send[k]=throttle(function(v){cmd("set",{k:k,v:v})},150)});
-send.seek=throttle(function(v){cmd("seek",{v:v})},150);
+["speed","size","margin","guide"].forEach(function(k){send[k]=throttle(function(v){cmd("set",{k:k,v:v})},300)});
+send.seek=throttle(function(v){cmd("seek",{v:v})},300);
 function bindRange(k,fmt){R[k].addEventListener("input",function(){touch(k);RO[k].textContent=fmt(R[k].value);send[k](Number(R[k].value))})}
 bindRange("speed",function(v){return v});
 bindRange("size",function(v){return v+" px"});
@@ -2219,7 +2230,7 @@ function padSet(f){
   R.seek.value=Math.round(f*1000);$("#lvBar").style.width=(f*100).toFixed(1)+"%";
   send.pad(f);
 }
-send.pad=throttle(function(v){cmd("seek",{v:v})},90);
+send.pad=throttle(function(v){cmd("seek",{v:v})},250);
 function padBase(){var p=tabletLive();return (C.pad&&Date.now()-C.pad.t<1200)?C.pad.f:(p?C.estPos(p):0)}
 lvPad.addEventListener("pointerdown",function(e){
   if(rSet.disabled||(e.pointerType==="mouse"&&e.button!==0))return;
