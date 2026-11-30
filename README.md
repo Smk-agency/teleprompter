@@ -25,6 +25,12 @@ Ao escolher **Tela de leitura**, o app pergunta o tipo de tela e ajusta tamanho 
 A opção **Teleprompter com vidro** liga o texto espelhado. O aparelho lembra o tipo escolhido.
 No controle, **Tipo de tela** troca o tipo a distância e **Altura da linha de leitura** move a linha para perto da câmera.
 
+## Mover o texto
+
+- **No controle:** arraste o dedo para cima ou para baixo na prévia **Agora na tela**, como num touchpad. No computador, a roda do mouse sobre a prévia faz o mesmo.
+- **Na tela de leitura:** arraste o próprio texto (solta com embalo) ou use a roda do mouse.
+- Também continuam valendo a barra **Posição**, os botões de trecho e a lista de **Trechos**. Todos os pulos deslizam suavemente em vez de saltar.
+
 ## Conectar um tablet pelo QR code
 
 No celular, toque em **QR do tablet** (topo do controle) ou em **Mostrar QR code para o tablet** (aparece quando nenhum tablet está conectado).
