@@ -52,6 +52,7 @@ Depois é só abrir pelo ícone **Teleprompter** na tela inicial. Arquivos envol
 - No editor, o botão **Marcar gravado** faz o mesmo.
 - No controle remoto, **✓ Gravado, próximo roteiro** marca o roteiro que está no tablet e já envia o próximo da lista que ainda não foi gravado.
 - A ordem da lista é a de criação/importação e não muda quando você edita um roteiro.
+- Cada check guarda o horário. Na lista aparece "1º gravado às 14:32", e o botão **Ordem gravada** mostra os roteiros na ordem em que foram gravados. **Copiar** copia essa ordem como texto (bom para mandar para a edição). Desmarcar e marcar de novo põe o roteiro no fim da ordem.
 
 ## Importar vários roteiros
 
