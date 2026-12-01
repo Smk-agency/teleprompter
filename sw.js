@@ -1,4 +1,4 @@
-/* Teleprompter SMK: service worker.
+/* Teleprompter Remoto: service worker.
    - Páginas e arquivos do app: busca sempre a versão nova na rede; se não houver rede, usa a cópia guardada.
    - Bibliotecas de CDN e fontes (endereços com versão fixa): usa a cópia guardada e atualiza por trás.
    - Firestore e login do Firebase: nunca passam por aqui. */

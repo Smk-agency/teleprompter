@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Teleprompter SMK",
+  "name": "Teleprompter Remoto",
   "short_name": "Teleprompter",
-  "description": "Teleprompter com controle remoto: o tablet mostra o roteiro e o celular comanda.",
+  "description": "Teleprompter Remoto: um aparelho mostra o roteiro e o celular comanda tudo em tempo real.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

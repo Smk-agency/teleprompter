@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Teleprompter</title>
+<title>Teleprompter Remoto</title>
 <meta name="theme-color" content="#0B0E12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -525,7 +525,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.7);-webkit-backdrop-filter:blur(6
 #ctl>.top{position:sticky;top:0;z-index:15;margin:0 -16px 14px;padding:10px 16px;background:rgba(7,10,19,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 @media (min-width:980px){#ctl>.top{border-radius:0 0 18px 18px;margin:0 0 16px;padding:12px 18px;border:1px solid var(--line);border-top:0}}
 @media (max-width:560px){
-  #ctl>.top .brand small{display:none}
+  #ctl>.top .brand small,#ctl>.top .brand .bname{display:none}
   #ctl>.top .top-r{gap:6px}
   #cSwitch,#instBtn2{font-size:0;gap:0;width:38px;padding:0}
   #cSwitch::before,#instBtn2::before{width:18px;height:18px}
@@ -764,6 +764,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 .codebox .cb-row input{letter-spacing:.18em;text-transform:uppercase}
 .codeon{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-size:.9rem}
 .codeon b{letter-spacing:.14em}
+.brand .bname{font-style:normal;font-weight:inherit;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .drv{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 4px;border-bottom:1px solid var(--line)}
 .drv .note{margin:0}
 .drv input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(3,6,14,.45);color:var(--ink);font-size:.95rem}
@@ -778,7 +779,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 <section id="login" hidden>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="pick-wrap lg-wrap">
-    <div class="brand rise"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>Beta</small></div>
+    <div class="brand rise"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <em class="bname">Remoto</em></div>
     <h1 class="rise" id="lgH">Entre na sua <em>conta</em></h1>
     <p class="sub rise">Seus roteiros ficam guardados na sua conta e aparecem em todos os seus aparelhos.</p>
     <div class="card lg-card rise">
@@ -800,7 +801,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 <section id="picker" hidden>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="pick-wrap" id="pk1">
-    <div class="brand rise"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>Beta</small></div>
+    <div class="brand rise"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <em class="bname">Remoto</em></div>
     <h1 class="rise">O que este <em>aparelho</em> vai fazer?</h1>
     <p class="sub rise">Abra este mesmo link nos dois aparelhos. A tela de leitura mostra o texto e o controle comanda tudo em tempo real.</p>
     <div class="pick-grid">
@@ -881,7 +882,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 <section id="ctl" hidden>
   <div class="aurora soft" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="top">
-    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>Beta</small></div>
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <em class="bname">Remoto</em></div>
     <div class="top-r">
       <span class="pill" id="cPill" data-s="wait"><i></i><span id="cPillT">Conectando</span></span>
       <button class="btn ghost sm ic ic-qr" id="qrBtn" type="button">QR da tela</button>
@@ -1118,7 +1119,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-12-01b"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01c"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */

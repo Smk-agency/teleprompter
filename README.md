@@ -1,4 +1,4 @@
-# Teleprompter SMK
+# Teleprompter Remoto
 
 Teleprompter com controle remoto. O tablet fica na frente da câmera mostrando o roteiro, e o computador ou celular comanda tudo em tempo real.
 
