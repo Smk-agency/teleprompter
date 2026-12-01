@@ -110,6 +110,14 @@ Para levar roteiros para uma conta: `firebase database:set /contas/{uid}/migraca
 
 Os roteiros antigos da SMK continuam guardados no projeto `smk-agency`, em `teleprompter/smk`, como cópia de segurança.
 
+## Assinatura (cobrança manual)
+
+- Conta nova: 7 dias de teste com tudo liberado, contados da criação do perfil (`perfis/{uid}.criado`, hora do servidor).
+- Depois disso, sem assinatura em dia, a conta não lê nem grava roteiros (as regras do Firestore barram) e o controle mostra só a tela "Sua assinatura não está ativa".
+- Plano: R$ 29 por mês. O cliente paga por Pix ou link e manda o comprovante no WhatsApp.
+- Administração: na escolha de modo, link "Administração" (só para as contas em `ADMINS`, a mesma lista das regras). Lá você
+  configura Pix, WhatsApp, link e preço (`config/pagamento`) e libera cada conta com "+1 mês" ou "+1 ano" (`planos/{uid}.ate`).
+
 ## Publicação
 
 GitHub Pages, branch `main`, pasta raiz. Um único `index.html`, sem build.

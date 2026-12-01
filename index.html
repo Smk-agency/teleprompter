@@ -770,6 +770,35 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 .drv input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(3,6,14,.45);color:var(--ink);font-size:.95rem}
 .drv-msg{margin:0;font-size:.9rem;color:var(--muted)}
 .drv-msg.bad{color:#FFC2C2}
+.lockbox{max-width:620px;margin:8vh auto 0;display:flex;flex-direction:column;gap:12px;padding:24px}
+.lockbox h2{margin:0;font-size:1.3rem}
+.lockbox .note{margin:0;line-height:1.5}
+.plano{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(79,123,255,.16),rgba(122,92,255,.12));border:1px solid rgba(124,150,255,.35);color:#DCE3FF;font-size:.92rem}
+.plano.bad{background:linear-gradient(135deg,rgba(255,120,80,.18),rgba(255,80,140,.12));border-color:rgba(255,140,120,.45);color:#FFE2D8}
+body.bloq #cNew,body.bloq #cNew2,body.bloq #cImp,body.bloq #cImp2,body.bloq #cDone,body.bloq #cSend,body.bloq .grp-add{opacity:.45}
+.pay-price{margin:0;display:flex;align-items:baseline;gap:8px}
+.pay-price b{font-size:2rem;font-weight:800}
+.pay-price span{color:var(--muted)}
+.pay-inc{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+.payd .steps li{line-height:1.5}
+.payd .steps code{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:2px 8px;overflow-wrap:anywhere}
+.payd .steps .btn{margin-left:6px;vertical-align:middle;min-height:34px}
+.adm-h{margin:6px 0 0;font-size:1rem}
+.adm-cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.adm-cfg{grid-template-columns:1fr}}
+.adm-cfg label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);font-weight:600}
+.adm-cfg input,.adm-q{min-height:40px;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:rgba(3,6,14,.45);color:var(--ink);font-size:.95rem}
+.adm-save{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.adm-list{display:flex;flex-direction:column;gap:8px}
+.adm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+.adm-row .who{display:flex;flex-direction:column;min-width:0}
+.adm-row .who b{overflow-wrap:anywhere;font-size:.95rem}
+.adm-row .who small{color:var(--muted)}
+.adm-row .who small.ok{color:#9BE7C4}
+.adm-row .who small.bad{color:#FFB4A8}
+.adm-row .acts{display:flex;gap:6px;flex-wrap:wrap}
+.adm-row .acts .btn{min-height:34px;padding:6px 10px;font-size:.85rem}
 .gcode{display:block;margin:10px 0 14px;font-size:clamp(48px,12vw,120px);line-height:1;letter-spacing:.14em;color:#fff;font-weight:800}
 </style>
 </head>
@@ -818,7 +847,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
     </div>
     <div class="pk-foot rise">
       <button class="linkbtn ic ic-qr" id="qrBtn3" type="button">QR code para abrir na tela de leitura</button>
-      <div class="acct"><span id="acctT"></span><button class="linkbtn" id="acctOut" type="button">Sair da conta</button></div>
+      <div class="acct"><span id="acctT"></span><button class="linkbtn" id="admBtn" type="button" hidden>Administração</button><button class="linkbtn" id="acctOut" type="button">Sair da conta</button></div>
       <div class="inst" id="instBox" hidden>
         <button class="btn primary ic ic-download" id="instBtn" type="button">Instalar como app</button>
         <span class="note">Ícone na tela inicial e tela cheia, sem a barra do navegador.</span>
@@ -890,6 +919,13 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
       <button class="btn ghost sm ic ic-swap" id="cSwitch" type="button" aria-label="Trocar modo" title="Trocar modo">Trocar modo</button>
     </div>
   </header>
+
+  <div class="card lockbox" id="lockBox" hidden>
+    <h2>Sua assinatura não está ativa</h2>
+    <p class="note">O teste grátis de 7 dias terminou. Assine o Teleprompter Remoto para voltar a usar tudo: seus roteiros, pastas e o controle da tela continuam guardados e voltam assim que o pagamento for liberado.</p>
+    <div class="ph-b"><button class="btn primary" id="lockGo" type="button">Assinar</button><button class="btn ghost" id="lockOut" type="button">Sair da conta</button></div>
+  </div>
+  <div class="plano" id="plano" hidden><span id="planoT"></span><button class="btn primary sm" id="planoGo" type="button">Assinar</button></div>
 
   <div class="shell" id="shell" data-tab="remote">
     <aside class="panel card" id="pList" aria-label="Roteiros">
@@ -1066,6 +1102,45 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
   <div class="rf-host" id="repHost"></div>
   <div class="rf-bot"><button class="btn ic ic-prev" id="rfPrev" type="button">Trecho</button><button class="btn primary" id="rfPlay" type="button">Iniciar</button><button class="btn ic ic-next" id="rfNext" type="button">Trecho</button></div>
 </div>
+
+<!-- ============ Assinar ============ -->
+<dialog class="modal payd" id="payD" aria-labelledby="payH">
+  <div class="mwrap">
+    <div class="mhead"><h2 id="payH">Assinar o Teleprompter Remoto</h2><button class="btn ghost sm" id="payX" type="button">Fechar</button></div>
+    <div class="mbody">
+      <p class="pay-price"><b id="payPreco">R$ 29</b> <span>por mês</span></p>
+      <ul class="pay-inc">
+        <li>Roteiros sem limite, com pastas e ordem gravada</li>
+        <li>Controle remoto com a réplica da tela de leitura</li>
+        <li>Importar do Google Drive, Word, PDF e texto</li>
+        <li>Tela sem conta, conectada por código</li>
+      </ul>
+      <ol class="steps" id="paySteps"></ol>
+      <p class="note" id="payNote"></p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ Administração (só para quem cuida das assinaturas) ============ -->
+<dialog class="modal admd" id="admD" aria-labelledby="admH">
+  <div class="mwrap">
+    <div class="mhead"><h2 id="admH">Administração</h2><button class="btn ghost sm" id="admX" type="button">Fechar</button></div>
+    <div class="mbody">
+      <h3 class="adm-h">Como o cliente paga</h3>
+      <form class="adm-cfg" id="admCfg">
+        <label>Preço mostrado<input id="aPreco" autocomplete="off" placeholder="R$ 29"></label>
+        <label>Chave Pix<input id="aPix" autocomplete="off"></label>
+        <label>WhatsApp para comprovante (com DDD)<input id="aWhats" inputmode="tel" autocomplete="off" placeholder="11 99999-9999"></label>
+        <label>Link de pagamento (opcional)<input id="aLink" type="url" autocomplete="off" placeholder="https://"></label>
+        <div class="adm-save"><button class="btn primary sm" type="submit">Salvar</button><span id="aMsg" class="note"></span></div>
+      </form>
+      <h3 class="adm-h">Contas <span id="admN" class="note"></span></h3>
+      <input class="adm-q" id="admQ" type="search" placeholder="Buscar por e-mail" autocomplete="off" aria-label="Buscar conta por e-mail">
+      <div class="adm-list" id="admList"></div>
+    </div>
+  </div>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
@@ -1119,7 +1194,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-12-01c"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01e"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1314,7 +1389,7 @@ function throttle(fn,ms){
   };
 }
 function uid(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-var emitters={store:[],live:[]};
+var emitters={store:[],live:[],plano:[]};
 function fire(k){emitters[k].forEach(function(f){try{f()}catch(e){console.error(e)}})}
 function onEvt(k,f){emitters[k].push(f)}
 
@@ -1451,22 +1526,39 @@ function useLocal(){
 ready.then(function(ok){
   if(!ok){useLocal();if(AUTH.guest)heartbeat();return}
   store.mode="db";
-  var t=setTimeout(function(){if(!store.loaded){store.slow=true;fire("store")}},10000);
-  fdb.collection(ROOT+"/scripts").onSnapshot(function(snap){
-    store.scripts=snap.docs.map(function(d){var x=d.data()||{};return{id:d.id,title:String(x.title||""),text:String(x.text||""),updated:num(x.updated,0),done:num(x.done,0),pos:num(x.pos,0),grupo:String(x.grupo||"").slice(0,40)}});
-    store.loaded=true;store.slow=false;clearTimeout(t);
-    fire("store");
-  },function(e){clearTimeout(t);netFail(e);useLocal()});
+  PLANO.start();
+  /* roteiros só abrem com teste ou assinatura em dia (as regras do Firebase também exigem isso) */
+  var sub=null,t=0,migrou=false;
+  var syncStore=function(){
+    var on=PLANO.ativo();
+    if(on&&!sub){
+      t=setTimeout(function(){if(!store.loaded){store.slow=true;fire("store")}},10000);
+      sub=fdb.collection(ROOT+"/scripts").onSnapshot(function(snap){
+        store.scripts=snap.docs.map(function(d){var x=d.data()||{};return{id:d.id,title:String(x.title||""),text:String(x.text||""),updated:num(x.updated,0),done:num(x.done,0),pos:num(x.pos,0),grupo:String(x.grupo||"").slice(0,40)}});
+        store.loaded=true;store.slow=false;clearTimeout(t);
+        fire("store");
+      },function(e){
+        clearTimeout(t);sub=null;
+        /* o plano venceu com o app aberto: só esconde os roteiros */
+        if(/permission/.test(e&&e.code||"")&&!PLANO.ativo()){store.scripts=[];store.loaded=false;fire("store");return}
+        netFail(e);useLocal();
+      });
+      if(!migrou){migrou=true;migrar()}
+    }else if(!on&&sub&&PLANO.state().k==="fim"){
+      sub();sub=null;clearTimeout(t);store.scripts=[];store.loaded=false;fire("store");
+    }
+  };
+  onEvt("plano",syncStore);syncStore();
 
   /* roteiros deixados para esta conta em "migracao" (ex.: vindos do app antigo): grava e apaga o pacote */
-  lref("migracao").get().then(function(s){
+  function migrar(){lref("migracao").get().then(function(s){
     var m=s.val();if(!m||typeof m!=="object")return;
     var ids=Object.keys(m).filter(function(id){return /^[A-Za-z0-9_-]{1,80}$/.test(id)});
     return Promise.all(ids.map(function(id){
       var x=m[id]||{},up=num(x.updated,0)||Date.now();
       return ref("scripts/"+id).set({title:String(x.title||"").slice(0,300),text:String(x.text||""),updated:up,done:num(x.done,0),pos:num(x.pos,0)||up,grupo:String(x.grupo||"").slice(0,40)});
     })).then(function(){return lref("migracao").remove()}).then(function(){if(ids.length)toast(ids.length+" roteiros trazidos para a sua conta")});
-  }).catch(function(e){console.warn("Migração:",e)});
+  }).catch(function(e){console.warn("Migração:",e)})}
 
   /* tempo real: estado do tablet, sinal do controle */
   lref("live/tablet").on("value",function(s){var d=s.val();if(role==="controle"&&(CODE.ctl||(d&&P2P.ok())))return;LIVE.tablet=d;LIVE.tabletAt=Date.now();fire("live")},liveErr);
@@ -1784,6 +1876,7 @@ T.status=function(){
   else{st="wait";tx="Sem controle"}
   p.dataset.s=st;t.textContent=tx;
   tHint.textContent=c?"Pronto. Inicie pelo controle ou toque na tela.":(NET.state==="guest"?"Código desta tela: "+CODE.mine+". Digite no controle para conectar.":"Pronto. Toque na tela para começar.");
+  if(NET.state==="ok"&&PLANO.bloq()){tEmpty.hidden=false;tEmpty.textContent="Assinatura não está ativa. Abra o controle nesta conta para assinar.";}
   if(NET.state==="guest"){
     tEmpty.textContent="";
     if(c)tEmpty.textContent="Escolha um roteiro no controle.";
@@ -2105,7 +2198,7 @@ C.renderRemote=function(){
   else if(!p){st="wait";tx="Procurando tela de leitura"}
   else{st="live";tx="Tela conectada"}
   $("#cPill").dataset.s=st;$("#cPillT").textContent=tx;
-  rSet.disabled=!p;
+  rSet.disabled=!p||PLANO.bloq();
 
   rHint.classList.toggle("bad",NET.state==="denied"||NET.state==="off");
   $("#qrBtn2").hidden=!!p||NET.state==="denied"||NET.state==="off";
@@ -2119,6 +2212,8 @@ C.renderRemote=function(){
   }else if(quotaHit()&&!p){
     rHint.hidden=false;rHint.classList.add("bad");
     rHint.textContent="O Firebase (plano gratuito) atingiu o limite de gravações do dia, então os aparelhos não conseguem conversar. O limite volta sozinho por volta das 5h (horário de Brasília).";
+  }else if(PLANO.bloq()){
+    rHint.hidden=false;rHint.classList.add("bad");rHint.textContent="O controle da tela fica liberado com a assinatura.";
   }else if(!p&&CODE.ctl){
     rHint.hidden=false;rHint.textContent="Procurando a tela com o código "+CODE.ctl+". Confira se ela está aberta e mostrando esse código.";
   }else if(!p){
@@ -2609,7 +2704,21 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="ArrowRight"){e.preventDefault();cmd("step",{v:1})}
   else if(e.key==="Home"){e.preventDefault();cmd("restart")}
 });
-C.start=function(){ctl.hidden=false;C.setTab(C.tab);C.loadEditor();C.renderStore();heartbeat()};
+C.start=function(){ctl.hidden=false;C.setTab(C.tab);C.loadEditor();C.renderStore();C.renderPlano();heartbeat()};
+C.renderPlano=function(){
+  var st=PLANO.state(),b=$("#plano"),txt="",bad=false,btn="Assinar";
+  if(st.k==="teste")txt=st.dias<=1?"Último dia do teste grátis.":"Teste grátis: faltam "+st.dias+" dias.";
+  else if(st.k==="fim"){bad=false;txt=""}
+  else if(st.k==="pago"&&st.dias<=5){txt=st.dias<=1?"Sua assinatura vence hoje.":"Sua assinatura vence em "+st.dias+" dias.";btn="Renovar"}
+  b.hidden=!txt;b.classList.toggle("bad",bad);$("#planoT").textContent=txt;$("#planoGo").textContent=btn;
+  var lock=st.k==="fim";
+  document.body.classList.toggle("bloq",lock);
+  $("#lockBox").hidden=!lock;$("#shell").hidden=lock;$("#cTabs").hidden=lock;
+  C.renderRemote();
+};
+onEvt("plano",function(){if(role==="controle")C.renderPlano();else if(role==="tablet")T.status()});
+$("#lockGo").addEventListener("click",function(){PAY.open()});
+$("#lockOut").addEventListener("click",function(){if(!confirm("Sair da conta neste aparelho?"))return;ls.set("tp:role",null);firebase.auth().signOut()});
 C.stop=function(){
   C.flush();ctl.hidden=true;
   if(NET.state==="ok")lref("live/controller").set({dev:DEVICE,seen:0}).catch(function(){});
@@ -2764,6 +2873,164 @@ $$(".pick").forEach(function(b){b.addEventListener("click",function(){
   if(b.dataset.role==="tablet")showStep(2);else enter(b.dataset.role);
 })});
 $("#kBack").addEventListener("click",function(){showStep(1)});
+
+/* ======================================================================
+   PLANO: 7 dias de teste com tudo liberado; depois, só com assinatura.
+   As regras do Firebase também barram gravar roteiros fora do prazo.
+   ====================================================================== */
+var ADMINS=["l3iPXunuFSaydGCPXPZAseULWQh1"]; /* contas que liberam assinaturas (mesma lista das regras) */
+var TESTE_DIAS=7,DIA=864e5,PRECO_PADRAO="R$ 29";
+var PLANO={perfil:null,plano:null,cfg:{},got:0,criando:false};
+PLANO.admin=function(){return !!(AUTH.user&&ADMINS.indexOf(AUTH.user.uid)>=0)};
+PLANO.ms=function(v){return v&&typeof v.toMillis==="function"?v.toMillis():num(v,0)};
+PLANO.state=function(){
+  if(!AUTH.user)return {k:"guest"};
+  if(PLANO.admin())return {k:"admin"};
+  if((PLANO.got&3)!==3)return {k:"wait"};
+  var now=Date.now(),ate=PLANO.plano?PLANO.ms(PLANO.plano.ate):0;
+  if(ate>now)return {k:"pago",dias:Math.max(1,Math.ceil((ate-now-6e4)/DIA)),ate:ate};
+  var cri=PLANO.perfil?PLANO.ms(PLANO.perfil.criado):0;
+  if(!cri)return {k:"wait"};
+  var fim=cri+TESTE_DIAS*DIA;
+  if(fim>now)return {k:"teste",dias:Math.max(1,Math.ceil((fim-now-6e4)/DIA)),ate:fim};
+  return {k:"fim",ate:Math.max(fim,ate)};
+};
+PLANO.bloq=function(){return PLANO.state().k==="fim"};
+PLANO.ativo=function(){var k=PLANO.state().k;return k==="admin"||k==="pago"||k==="teste"};
+PLANO.start=function(){
+  var u=AUTH.user;if(!u||!fdb)return;
+  var pref=fdb.doc("perfis/"+u.uid);
+  pref.onSnapshot(function(s){
+    if(!s.exists){
+      if(!PLANO.criando){PLANO.criando=true;
+        pref.set({criado:firebase.firestore.FieldValue.serverTimestamp(),email:String(u.email||"").slice(0,200),nome:String(u.displayName||"").slice(0,120)}).catch(function(e){console.warn("Perfil:",e)});
+      }
+      return;
+    }
+    PLANO.perfil=s.data({serverTimestamps:"estimate"});PLANO.got|=1;fire("plano");
+  },function(e){console.warn("Perfil:",e)});
+  fdb.doc("planos/"+u.uid).onSnapshot(function(s){PLANO.plano=s.exists?s.data():null;PLANO.got|=2;fire("plano")},function(e){console.warn("Plano:",e);PLANO.got|=2;fire("plano")});
+  fdb.doc("config/pagamento").onSnapshot(function(s){PLANO.cfg=s.exists?(s.data()||{}):{};fire("plano")},function(){});
+};
+/* virada do dia: o aviso e o bloqueio mudam sem recarregar */
+setInterval(function(){if(AUTH.user)fire("plano")},60000);
+function fmtDia(ms){try{return new Date(ms).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}catch(e){return ""}}
+function copyTxt(t,btn){
+  var ok=function(){if(btn){var o=btn.textContent;btn.textContent="Copiado";setTimeout(function(){btn.textContent=o},1600)}},bad=function(){window.prompt("Copie:",t)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,bad);else bad();
+}
+function waNum(v){var d=String(v||"").replace(/\D/g,"");if(d.length>=10&&d.length<=11)d="55"+d;return d}
+
+/* ---------- janela de assinar ---------- */
+var PAY={};
+PAY.open=function(){
+  var c=PLANO.cfg||{},ol=$("#paySteps"),em=AUTH.user&&AUTH.user.email||"";
+  ol.textContent="";
+  $("#payPreco").textContent=String(c.preco||PRECO_PADRAO).slice(0,30);
+  var li=function(){var l=document.createElement("li");ol.appendChild(l);return l};
+  var link=/^https:\/\//i.test(String(c.link||""))?String(c.link):"";
+  if(link){
+    var l1=li();l1.appendChild(document.createTextNode("Pague pelo link de pagamento."));
+    var a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.className="btn primary sm";a.textContent="Abrir pagamento";l1.appendChild(a);
+  }
+  if(c.pix){
+    var l2=li();l2.appendChild(document.createTextNode((link?"Ou pague":"Pague")+" por Pix. Chave: "));
+    var k=document.createElement("code");k.textContent=String(c.pix);l2.appendChild(k);
+    var cp=document.createElement("button");cp.type="button";cp.className="btn sm ic ic-copy";cp.textContent="Copiar";cp.addEventListener("click",function(){copyTxt(String(c.pix),cp)});l2.appendChild(cp);
+  }
+  if(c.whats&&(link||c.pix)){
+    var l3=li();l3.appendChild(document.createTextNode("Mande o comprovante pelo WhatsApp, junto com o e-mail da sua conta: "+em+"."));
+    var w=document.createElement("a");w.className="btn sm";w.target="_blank";w.rel="noopener";
+    w.href="https://wa.me/"+waNum(c.whats)+"?text="+encodeURIComponent("Olá! Paguei a assinatura do Teleprompter Remoto. E-mail da minha conta: "+em);
+    w.textContent="Abrir WhatsApp";l3.appendChild(w);
+  }
+  $("#payNote").textContent=(link||c.pix)?"Depois do pagamento, sua conta é liberada em até 1 dia útil, e o app atualiza sozinho. Seus roteiros continuam todos guardados.":"As formas de pagamento ainda estão sendo configuradas. Fale com quem te indicou o app para assinar.";
+  var d=$("#payD");if(d.showModal)d.showModal();else d.setAttribute("open","");
+};
+$("#payX").addEventListener("click",function(){var d=$("#payD");if(d.close)d.close();else d.removeAttribute("open")});
+$("#planoGo").addEventListener("click",PAY.open);
+
+/* ---------- administração ---------- */
+var ADM={rows:[]};
+ADM.open=function(){
+  if(!PLANO.admin())return;
+  var c=PLANO.cfg||{};
+  $("#aPreco").value=c.preco||"";$("#aPix").value=c.pix||"";$("#aWhats").value=c.whats||"";$("#aLink").value=c.link||"";$("#aMsg").textContent="";
+  var d=$("#admD");if(d.showModal)d.showModal();else d.setAttribute("open","");
+  ADM.load();
+};
+ADM.load=function(){
+  $("#admList").textContent="Carregando…";
+  Promise.all([fdb.collection("perfis").get(),fdb.collection("planos").get()]).then(function(r){
+    var pl={};r[1].docs.forEach(function(d){pl[d.id]=d.data()});
+    ADM.rows=r[0].docs.map(function(d){var x=d.data({serverTimestamps:"estimate"})||{};return {uid:d.id,email:String(x.email||x.nome||d.id),criado:PLANO.ms(x.criado),ate:pl[d.id]?PLANO.ms(pl[d.id].ate):0}})
+      .sort(function(a,b){return b.criado-a.criado});
+    ADM.render();
+  },function(e){$("#admList").textContent="Não deu para carregar as contas ("+(e&&e.code||"erro")+").";});
+};
+ADM.status=function(r){
+  var now=Date.now();
+  if(ADMINS.indexOf(r.uid)>=0)return {t:"Administrador",c:"ok"};
+  if(r.ate>now)return {t:"Pago até "+fmtDia(r.ate),c:"ok"};
+  var fim=r.criado+TESTE_DIAS*DIA;
+  if(fim>now)return {t:"Em teste até "+fmtDia(fim),c:""};
+  if(r.ate)return {t:"Plano venceu em "+fmtDia(r.ate),c:"bad"};
+  return {t:"Teste acabou em "+fmtDia(fim),c:"bad"};
+};
+ADM.render=function(){
+  var q=$("#admQ").value.trim().toLowerCase(),list=$("#admList");list.textContent="";
+  var rows=ADM.rows.filter(function(r){return !q||r.email.toLowerCase().indexOf(q)>=0});
+  var pagos=ADM.rows.filter(function(r){return r.ate>Date.now()}).length;
+  $("#admN").textContent=ADM.rows.length+(ADM.rows.length===1?" conta":" contas")+" · "+pagos+(pagos===1?" paga":" pagas");
+  if(!rows.length){list.textContent=q?"Nenhuma conta com esse e-mail.":"Nenhuma conta ainda.";return}
+  rows.forEach(function(r){
+    var row=document.createElement("div");row.className="adm-row";
+    var who=document.createElement("div");who.className="who";
+    var b=document.createElement("b");b.textContent=r.email;
+    var st=ADM.status(r),sm=document.createElement("small");sm.textContent=st.t+" · criada em "+fmtDia(r.criado);if(st.c)sm.className=st.c;
+    who.appendChild(b);who.appendChild(sm);row.appendChild(who);
+    if(ADMINS.indexOf(r.uid)<0){
+      var acts=document.createElement("div");acts.className="acts";
+      var mk=function(txt,fn,cls){var x=document.createElement("button");x.type="button";x.className="btn sm"+(cls?" "+cls:"");x.textContent=txt;x.addEventListener("click",function(){fn(r,x)});acts.appendChild(x)};
+      mk("+1 mês",function(r,x){ADM.add(r,30,x)},"primary");
+      mk("+1 ano",function(r,x){ADM.add(r,365,x)});
+      if(r.ate>Date.now())mk("Encerrar",ADM.end,"ghost");
+      row.appendChild(acts);
+    }
+    list.appendChild(row);
+  });
+};
+/* soma os dias a partir de hoje, ou do fim do plano atual se ainda estiver valendo */
+ADM.add=function(r,dias,btn){
+  var base=Math.max(Date.now(),r.ate||0),ate=base+dias*DIA;
+  btn.disabled=true;
+  fdb.doc("planos/"+r.uid).set({ate:firebase.firestore.Timestamp.fromMillis(ate),email:r.email,atualizado:firebase.firestore.FieldValue.serverTimestamp()})
+    .then(function(){r.ate=ate;ADM.render();toast(r.email+": liberado até "+fmtDia(ate))},function(e){btn.disabled=false;toast("Não deu para liberar ("+(e&&e.code||"erro")+")")});
+};
+ADM.end=function(r,btn){
+  if(!confirm("Encerrar a assinatura de "+r.email+" agora? A conta volta a ficar só para leitura."))return;
+  btn.disabled=true;
+  fdb.doc("planos/"+r.uid).delete().then(function(){r.ate=0;ADM.render();toast("Assinatura encerrada")},function(e){btn.disabled=false;toast("Não deu para encerrar ("+(e&&e.code||"erro")+")")});
+};
+$("#admQ").addEventListener("input",ADM.render);
+$("#admX").addEventListener("click",function(){var d=$("#admD");if(d.close)d.close();else d.removeAttribute("open")});
+$("#admBtn").addEventListener("click",ADM.open);
+$("#admCfg").addEventListener("submit",function(e){
+  e.preventDefault();
+  var link=$("#aLink").value.trim();
+  if(link&&!/^https:\/\//i.test(link)){$("#aMsg").textContent="O link precisa começar com https://";return}
+  var c={preco:$("#aPreco").value.trim().slice(0,30),pix:$("#aPix").value.trim().slice(0,140),whats:$("#aWhats").value.trim().slice(0,30),link:link.slice(0,500)};
+  $("#aMsg").textContent="Salvando…";
+  fdb.doc("config/pagamento").set(c).then(function(){$("#aMsg").textContent="Salvo"},function(e){$("#aMsg").textContent="Não salvou ("+(e&&e.code||"erro")+")"});
+});
+/* conta sem plano: botões que criam ou mudam roteiros abrem a janela de assinar */
+document.addEventListener("click",function(e){
+  if(role!=="controle"||!PLANO.bloq())return;
+  var t=e.target&&e.target.closest&&e.target.closest("#cNew,#cNew2,#cImp,#cImp2,#cDone,#cSend,.grp-add");
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();PAY.open();
+},true);
+
 /* ======================================================================
    LOGIN
    ====================================================================== */
@@ -2835,6 +3102,7 @@ AUTH.boot=function(){
   $("#login").hidden=true;
   $("#acctT").textContent=AUTH.user?("Conta: "+(AUTH.user.email||AUTH.user.displayName||"")):"";
   $(".acct").hidden=!AUTH.user;
+  $("#admBtn").hidden=!PLANO.admin();
   var h="";try{h=(location.hash||"").slice(1)}catch(e){}
   if(AUTH.guest){
     $("#kBack").textContent="Entrar com uma conta";
