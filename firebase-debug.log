@@ -1,0 +1,27 @@
+[debug] [2026-12-01T10:29:16.803Z] ----------------------------------------------------------------------
+[debug] [2026-12-01T10:29:16.806Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\marco\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js auth:export /proc/self/fd/1 --format=json --project teleprompter-smk
+[debug] [2026-12-01T10:29:16.806Z] CLI Version:   15.28.2
+[debug] [2026-12-01T10:29:16.806Z] Platform:      win32
+[debug] [2026-12-01T10:29:16.806Z] Node Version:  v24.19.0
+[debug] [2026-12-01T10:29:16.806Z] Detected Agent: claude-code_2-1-330_agent
+[debug] [2026-12-01T10:29:16.806Z] Time:          Tue Dec 01 2026 07:29:16 GMT-0300 (Horário Padrão de Brasília)
+[debug] [2026-12-01T10:29:16.806Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-01T10:29:16.817Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-01T10:29:16.817Z] > authorizing via signed-in user (portijobs@gmail.com)
+[debug] [2026-12-01T10:29:16.817Z] [iam] checking project teleprompter-smk for permissions ["firebase.projects.get","firebaseauth.users.get"]
+[debug] [2026-12-01T10:29:16.828Z] Checked if tokens are valid: true, expires at: 1796124019502
+[debug] [2026-12-01T10:29:16.828Z] Checked if tokens are valid: true, expires at: 1796124019502
+[debug] [2026-12-01T10:29:16.828Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/teleprompter-smk:testIamPermissions [none]
+[debug] [2026-12-01T10:29:16.829Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/teleprompter-smk:testIamPermissions  x-goog-user-project=teleprompter-smk
+[debug] [2026-12-01T10:29:16.829Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/teleprompter-smk:testIamPermissions {"permissions":["firebase.projects.get","firebaseauth.users.get"]}
+[debug] [2026-12-01T10:29:17.700Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/teleprompter-smk:testIamPermissions 200
+[debug] [2026-12-01T10:29:17.701Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/teleprompter-smk:testIamPermissions {"permissions":["firebase.projects.get","firebaseauth.users.get"]}
+[info] Exporting accounts to /proc/self/fd/1
+[debug] [2026-12-01T10:29:17.701Z] Checked if tokens are valid: true, expires at: 1796124019502
+[debug] [2026-12-01T10:29:17.701Z] Checked if tokens are valid: true, expires at: 1796124019502
+[debug] [2026-12-01T10:29:17.702Z] >>> [apiv2][query] POST https://www.googleapis.com/identitytoolkit/v3/relyingparty/downloadAccount [none]
+[debug] [2026-12-01T10:29:17.702Z] >>> [apiv2][body] POST https://www.googleapis.com/identitytoolkit/v3/relyingparty/downloadAccount {"targetProjectId":"teleprompter-smk","maxResults":1000}
+[debug] [2026-12-01T10:29:17.706Z] Error: ENOENT: no such file or directory, open 'C:\proc\self\fd\1'
+[error] 
+[error] Error: An unexpected error has occurred.

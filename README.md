@@ -83,27 +83,25 @@ Também dá pra colar um texto com vários roteiros juntos. Nesse caso o app sep
 
 Antes de salvar aparece a lista: dá pra renomear e desmarcar.
 
-## Firebase
+## Contas e Firebase
 
-Usa o mesmo projeto do SMK OS (`smk-agency`), com login anônimo, nesta área do Firestore:
+Projeto Firebase próprio: `teleprompter-smk` (separado do SMK OS, plano gratuito).
 
-```
-teleprompter/smk/scripts/{id}     roteiros
-teleprompter/smk/live/tablet      estado do tablet (posição, velocidade, ajustes)
-teleprompter/smk/live/controller  sinal de vida do controle
-teleprompter/smk/live/cmd         último comando enviado ao tablet
-```
-
-Se o controle mostrar "Firebase recusou o acesso", adicione esta regra no console do Firebase
-(Firestore › Regras), dentro de `match /databases/{database}/documents { ... }`, sem apagar as regras do SMK OS:
+- **Login:** Google ou e-mail e senha. Cada conta tem a própria pasta, e as regras impedem uma conta de ver a de outra.
+- **Mesma conta nos dois aparelhos:** tela e controle se conectam sozinhos (ligação direta pelo PeerJS; o Realtime Database é o reforço).
+- **Tela sem conta:** no login, "Usar este aparelho só como tela de leitura". A tela mostra um código de 6 letras; no controle, "Conectar por código". Essa tela recebe o roteiro direto do controle e não grava nada no Firebase.
 
 ```
-match /teleprompter/{doc=**} {
-  allow read, write: if request.auth != null;
-}
+Firestore         contas/{uid}/scripts/{id}   roteiros
+Realtime Database contas/{uid}/live/...       tela, controle e comandos ao vivo
+                  contas/{uid}/migracao       roteiros deixados para a conta; entram no próximo login e o pacote é apagado
 ```
 
-E confira em Authentication › Settings › Authorized domains se `smk-agency.github.io` está na lista.
+Regras: `firebase deploy --only firestore:rules,database --project teleprompter-smk`.
+Para levar roteiros para uma conta: `firebase database:set /contas/{uid}/migracao arquivo.json --project teleprompter-smk`
+(no Git Bash, com `MSYS_NO_PATHCONV=1`). O uid aparece em `firebase auth:export`.
+
+Os roteiros antigos da SMK continuam guardados no projeto `smk-agency`, em `teleprompter/smk`, como cópia de segurança.
 
 ## Publicação
 
@@ -113,14 +111,4 @@ A cada publicação, troque `APP_VER` no `index.html`. Telas e controles abertos
 Com versão nova, a tela de leitura recarrega sozinha quando está parada, e o controle recarrega se ninguém estiver digitando.
 O controle também pede para a tela se atualizar quando ela está numa versão diferente.
 
-## Versão beta para vender (pasta `app/`)
-
-Endereço: https://smk-agency.github.io/teleprompter/app/
-
-É uma cópia do app com contas de usuário, num projeto Firebase próprio (`teleprompter-smk`), separado do SMK OS. O app da SMK, na raiz, não muda.
-
-- **Login:** com Google ou e-mail e senha. Cada conta tem a própria pasta (`contas/{uid}`), e as regras do Firebase impedem uma conta de ver a de outra.
-- **Mesma conta nos dois aparelhos:** a tela e o controle se conectam sozinhos.
-- **Tela sem conta:** no login, "Usar este aparelho só como tela de leitura". A tela mostra um código de 6 letras, e no controle você toca em "Conectar por código" e digita. Essa tela recebe o roteiro direto do controle e não guarda nada no Firebase.
-- Regras publicadas pela CLI: `firebase deploy --only firestore:rules,database --project teleprompter-smk`.
-- Ao publicar uma versão nova do beta, troque `APP_VER` em `app/index.html`. Mudanças feitas no app da raiz não passam sozinhas para o beta.
+O endereço antigo do beta (`/app/`) só redireciona para a raiz.

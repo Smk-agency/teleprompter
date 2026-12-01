@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Teleprompter SMK</title>
+<title>Teleprompter</title>
 <meta name="theme-color" content="#0B0E12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -738,15 +738,63 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 .rf-host .lv-scr{flex:1;min-height:0;border-radius:18px;background:#000;border:1px solid rgba(124,150,255,.25)}
 .rf-bot{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
 .rf-bot .btn{min-height:56px;font-size:1rem}
+/* ---------- login (beta) ---------- */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.lg-wrap{max-width:440px}
+.lg-card{display:flex;flex-direction:column;gap:14px;padding:22px}
+.lg-google{width:100%;min-height:50px;background:#fff;color:#1f2330;border-color:transparent;font-weight:700}
+.lg-google:hover:not(:disabled){background:#f1f3f8}
+.lg-google svg{width:20px;height:20px}
+.lg-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem}
+.lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
+#lgForm{display:flex;flex-direction:column;gap:12px}
+.lg-f{display:flex;flex-direction:column;gap:6px;font-size:.9rem;font-weight:600;color:var(--muted)}
+.lg-f input,.codebox input{min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(3,6,14,.45);color:var(--ink);font-size:1rem;font-weight:500}
+.lg-f input:focus,.codebox input:focus{outline:2px solid var(--brand-bright);outline-offset:1px}
+#lgGo{min-height:50px}
+.lg-msg{margin:0;padding:10px 12px;border-radius:12px;background:rgba(255,90,90,.12);border:1px solid rgba(255,110,110,.35);color:#FFD2D2;font-size:.92rem}
+.lg-msg.ok{background:rgba(60,200,140,.12);border-color:rgba(60,200,140,.35);color:#C9F5E2}
+.lg-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lg-guest{align-self:center;text-align:center;font-size:.92rem}
+.acct{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
+.acct span{overflow-wrap:anywhere}
+.codebox{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;font-size:.88rem;color:var(--muted)}
+.cb-row{display:flex;gap:8px}
+.cb-row input{flex:1;min-width:0;letter-spacing:.18em;text-transform:uppercase}
+.codeon{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-size:.9rem}
+.codeon b{letter-spacing:.14em}
+.gcode{display:block;margin:10px 0 14px;font-size:clamp(48px,12vw,120px);line-height:1;letter-spacing:.14em;color:#fff;font-weight:800}
 </style>
 </head>
 <body>
+
+<!-- ============ Login ============ -->
+<section id="login" hidden>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="pick-wrap lg-wrap">
+    <div class="brand rise"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>Beta</small></div>
+    <h1 class="rise" id="lgH">Entre na sua <em>conta</em></h1>
+    <p class="sub rise">Seus roteiros ficam guardados na sua conta e aparecem em todos os seus aparelhos.</p>
+    <div class="card lg-card rise">
+      <button class="btn lg-google" id="lgGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+      <div class="lg-or"><span>ou com e-mail</span></div>
+      <form id="lgForm" novalidate>
+        <label class="lg-f">E-mail<input type="email" id="lgEmail" autocomplete="email" inputmode="email" required></label>
+        <label class="lg-f">Senha<input type="password" id="lgPass" autocomplete="current-password" minlength="6" required></label>
+        <p class="lg-msg" id="lgMsg" role="alert" hidden></p>
+        <button class="btn primary" type="submit" id="lgGo">Entrar</button>
+        <div class="lg-links"><button type="button" class="linkbtn" id="lgMode">Ainda não tenho conta</button><button type="button" class="linkbtn" id="lgForgot">Esqueci a senha</button></div>
+      </form>
+    </div>
+    <button class="linkbtn rise lg-guest" id="lgGuest" type="button">Usar este aparelho só como tela de leitura, sem conta</button>
+  </div>
+</section>
 
 <!-- ============ Escolha de modo ============ -->
 <section id="picker" hidden>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="pick-wrap" id="pk1">
-    <div class="brand rise"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>SMK</small></div>
+    <div class="brand rise"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>Beta</small></div>
     <h1 class="rise">O que este <em>aparelho</em> vai fazer?</h1>
     <p class="sub rise">Abra este mesmo link nos dois aparelhos. A tela de leitura mostra o texto e o controle comanda tudo em tempo real.</p>
     <div class="pick-grid">
@@ -763,6 +811,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
     </div>
     <div class="pk-foot rise">
       <button class="linkbtn ic ic-qr" id="qrBtn3" type="button">QR code para abrir na tela de leitura</button>
+      <div class="acct"><span id="acctT"></span><button class="linkbtn" id="acctOut" type="button">Sair da conta</button></div>
       <div class="inst" id="instBox" hidden>
         <button class="btn primary ic ic-download" id="instBtn" type="button">Instalar como app</button>
         <span class="note">Ícone na tela inicial e tela cheia, sem a barra do navegador.</span>
@@ -812,12 +861,12 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
   <div class="mwrap">
     <div class="mhead"><h2 id="qrH">Conectar uma tela de leitura</h2><button class="btn ghost sm" id="qrX" type="button">Fechar</button></div>
     <div class="mbody qrb">
-      <div class="qrbox"><svg role="img" aria-label="QR code do link da tela de leitura" viewBox="-4 -4 41 41" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="-4" y="-4" width="41" height="41" fill="#fff"/><path fill="#0B0E12" d="M0 0h7v1h-7zM9 0h2v1h-2zM13 0h1v1h-1zM15 0h1v1h-1zM17 0h1v1h-1zM19 0h1v1h-1zM22 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM12 1h4v1h-4zM18 1h1v1h-1zM20 1h5v1h-5zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM12 2h2v1h-2zM15 2h1v1h-1zM18 2h1v1h-1zM23 2h2v1h-2zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h2v1h-2zM16 3h3v1h-3zM20 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM13 4h2v1h-2zM18 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h2v1h-2zM18 5h2v1h-2zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM12 7h1v1h-1zM15 7h3v1h-3zM21 7h1v1h-1zM23 7h2v1h-2zM0 8h1v1h-1zM3 8h1v1h-1zM5 8h2v1h-2zM8 8h1v1h-1zM10 8h2v1h-2zM13 8h2v1h-2zM16 8h1v1h-1zM21 8h1v1h-1zM23 8h3v1h-3zM27 8h1v1h-1zM0 9h2v1h-2zM3 9h3v1h-3zM8 9h2v1h-2zM13 9h1v1h-1zM17 9h1v1h-1zM20 9h2v1h-2zM24 9h4v1h-4zM32 9h1v1h-1zM0 10h1v1h-1zM5 10h3v1h-3zM9 10h2v1h-2zM13 10h2v1h-2zM16 10h1v1h-1zM18 10h2v1h-2zM21 10h1v1h-1zM26 10h3v1h-3zM30 10h1v1h-1zM32 10h1v1h-1zM0 11h1v1h-1zM2 11h2v1h-2zM8 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM24 11h3v1h-3zM28 11h2v1h-2zM32 11h1v1h-1zM1 12h3v1h-3zM5 12h2v1h-2zM9 12h2v1h-2zM12 12h1v1h-1zM14 12h3v1h-3zM18 12h1v1h-1zM20 12h2v1h-2zM23 12h1v1h-1zM25 12h3v1h-3zM29 12h1v1h-1zM31 12h2v1h-2zM1 13h1v1h-1zM3 13h2v1h-2zM7 13h1v1h-1zM10 13h3v1h-3zM14 13h2v1h-2zM18 13h1v1h-1zM20 13h3v1h-3zM24 13h1v1h-1zM26 13h1v1h-1zM28 13h2v1h-2zM31 13h2v1h-2zM0 14h1v1h-1zM4 14h3v1h-3zM11 14h1v1h-1zM14 14h6v1h-6zM23 14h1v1h-1zM25 14h2v1h-2zM28 14h4v1h-4zM1 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM13 15h2v1h-2zM16 15h2v1h-2zM20 15h3v1h-3zM26 15h2v1h-2zM31 15h1v1h-1zM0 16h3v1h-3zM6 16h1v1h-1zM9 16h2v1h-2zM13 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM20 16h3v1h-3zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h2v1h-2zM31 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM8 17h1v1h-1zM10 17h2v1h-2zM13 17h2v1h-2zM16 17h3v1h-3zM23 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM0 18h1v1h-1zM2 18h2v1h-2zM5 18h5v1h-5zM11 18h2v1h-2zM14 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM25 18h2v1h-2zM30 18h3v1h-3zM1 19h2v1h-2zM4 19h2v1h-2zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h2v1h-2zM15 19h2v1h-2zM19 19h4v1h-4zM25 19h1v1h-1zM27 19h1v1h-1zM3 20h1v1h-1zM6 20h6v1h-6zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM24 20h2v1h-2zM27 20h1v1h-1zM31 20h2v1h-2zM1 21h1v1h-1zM7 21h4v1h-4zM14 21h2v1h-2zM17 21h1v1h-1zM19 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM31 21h2v1h-2zM0 22h2v1h-2zM3 22h1v1h-1zM5 22h2v1h-2zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h2v1h-2zM16 22h1v1h-1zM19 22h4v1h-4zM25 22h3v1h-3zM32 22h1v1h-1zM1 23h2v1h-2zM4 23h2v1h-2zM7 23h1v1h-1zM9 23h1v1h-1zM13 23h3v1h-3zM18 23h4v1h-4zM23 23h2v1h-2zM28 23h2v1h-2zM32 23h1v1h-1zM0 24h1v1h-1zM6 24h1v1h-1zM8 24h2v1h-2zM16 24h2v1h-2zM20 24h2v1h-2zM23 24h6v1h-6zM32 24h1v1h-1zM8 25h4v1h-4zM13 25h2v1h-2zM17 25h1v1h-1zM19 25h1v1h-1zM21 25h4v1h-4zM28 25h2v1h-2zM32 25h1v1h-1zM0 26h7v1h-7zM9 26h6v1h-6zM16 26h3v1h-3zM20 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM13 27h2v1h-2zM16 27h4v1h-4zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM9 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h3v1h-3zM24 28h6v1h-6zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h3v1h-3zM13 29h1v1h-1zM15 29h2v1h-2zM18 29h6v1h-6zM26 29h1v1h-1zM28 29h3v1h-3zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h1v1h-1zM13 30h6v1h-6zM20 30h4v1h-4zM28 30h2v1h-2zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h3v1h-3zM17 31h1v1h-1zM20 31h2v1h-2zM23 31h2v1h-2zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h1v1h-1zM14 32h3v1h-3zM18 32h1v1h-1zM20 32h2v1h-2zM23 32h2v1h-2zM26 32h1v1h-1zM28 32h2v1h-2zM31 32h1v1h-1z"/></svg></div>
+      <div class="qrbox" id="qrBox" role="img" aria-label="QR code do link da tela de leitura"></div>
       <ol class="steps">
         <li>No aparelho que vai mostrar o texto (tablet, celular, computador), abra a <b>câmera</b> e aponte para o código.</li>
         <li>Toque no link que aparecer. O app abre direto na escolha do <b>tipo de tela</b>.</li>
       </ol>
-      <div class="qrlink"><code id="qrUrl">smk-agency.github.io/teleprompter</code><button class="btn sm ic ic-copy" id="qrCopy" type="button">Copiar link</button></div>
+      <div class="qrlink"><code id="qrUrl"></code><button class="btn sm ic ic-copy" id="qrCopy" type="button">Copiar link</button></div>
     </div>
   </div>
 </dialog>
@@ -826,7 +875,7 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 <section id="ctl" hidden>
   <div class="aurora soft" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="top">
-    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>SMK</small></div>
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Teleprompter <small>Beta</small></div>
     <div class="top-r">
       <span class="pill" id="cPill" data-s="wait"><i></i><span id="cPillT">Conectando</span></span>
       <button class="btn ghost sm ic ic-qr" id="qrBtn" type="button">QR da tela</button>
@@ -868,6 +917,8 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
       <div class="ph"><h2>Controle remoto</h2></div>
       <div class="hint" id="rHint" hidden></div>
       <button class="btn primary ic ic-qr qrwait" id="qrBtn2" type="button" hidden>Mostrar QR code para conectar a tela</button>
+      <form class="codebox" id="rCode" hidden><label for="rCodeIn">Tela sem conta? Digite o código que aparece nela</label><div class="cb-row"><input id="rCodeIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: K7M2QX"><button class="btn sm" id="rCodeGo" type="submit">Conectar</button></div></form>
+      <div class="codeon" id="rCodeOn" hidden><span>Conectado pelo código <b id="rCodeV"></b></span><button class="linkbtn" id="rCodeX" type="button">Usar a tela da minha conta</button></div>
       <div class="live" id="rLive" hidden>
         <div class="lv-bar"><i id="lvBar"></i></div>
         <div class="lv-scr" id="lvPad" title="Arraste para cima ou para baixo para mover o texto"><span class="lv-tip" aria-hidden="true" id="lvTip">↕ arraste para mover o texto</span><div class="rep" id="rep" aria-hidden="true"><div class="rep-in" id="repIn"><div class="rep-text" id="repText"></div><div class="rep-dim"></div><div class="rep-band"></div></div></div><span class="lv-grip" aria-hidden="true"></span><p class="lv-cur"><span id="lvCur"></span></p><p class="lv-next" id="lvNext"></p></div>
@@ -1008,17 +1059,20 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 (function(){
 "use strict";
 
-/* ---------- Firebase (mesmo projeto do SMK OS) ---------- */
+/* ---------- Firebase (projeto próprio do teleprompter, separado do SMK OS) ---------- */
 var FIREBASE_CONFIG={
-  apiKey:"AIzaSyCMmIBonxf_iT1N2yyxpkLLMHD1iF-PBGw",
-  authDomain:"smk-agency.firebaseapp.com",
-  projectId:"smk-agency",
-  storageBucket:"smk-agency.firebasestorage.app",
-  messagingSenderId:"52150937801",
-  appId:"1:52150937801:web:21fd07b3e2e71cd84ec518",
-  databaseURL:"https://smk-agency-default-rtdb.firebaseio.com"
+  apiKey:"AIzaSyCDQjaxNgQjMR9OtJlIdJCYgKxs6n5fvcw",
+  authDomain:"teleprompter-smk.firebaseapp.com",
+  projectId:"teleprompter-smk",
+  storageBucket:"teleprompter-smk.firebasestorage.app",
+  messagingSenderId:"734252250822",
+  appId:"1:734252250822:web:18863fcf455d961ad449c7",
+  databaseURL:"https://teleprompter-smk-default-rtdb.firebaseio.com"
 };
-var ROOT="teleprompter/smk";           // documento raiz deste app no Firestore
+var ROOT="";                           // "contas/{uid}": definido depois do login; cada conta só enxerga a própria pasta
+/* conta: login com Google ou e-mail; "convidado" = só tela de leitura, conectada por código */
+var AUTH={user:null,guest:false,boot:null};
+var CODE={mine:"",ctl:""};
 var ONLINE_MS=75000;                   // aparelho sem sinal há mais que isso = desconectado
 var RULE="match /teleprompter/{doc=**} {\n  allow read, write: if request.auth != null;\n}";
 
@@ -1053,7 +1107,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-11-30h"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01a"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1283,7 +1337,26 @@ var ready=new Promise(function(res){
     if(!window.firebase)throw {code:"sdk-indisponivel"};
     firebase.initializeApp(FIREBASE_CONFIG);
     fdb=firebase.firestore();
-    firebase.auth().signInAnonymously().then(function(){NET.state="ok";res(true)},function(e){netFail(e);res(false)});
+    var done=false;
+    AUTH.start=function(u){
+      if(done)return;done=true;
+      AUTH.user=u;ROOT="contas/"+u.uid;NET.state="ok";
+      if(AUTH.boot)AUTH.boot();res(true);
+    };
+    AUTH.startGuest=function(){
+      if(done)return;done=true;
+      AUTH.guest=true;NET.state="guest";
+      if(AUTH.boot)AUTH.boot();res(false);
+    };
+    firebase.auth().onAuthStateChanged(function(u){
+      if(u&&!u.isAnonymous){
+        if(AUTH.user&&AUTH.user.uid!==u.uid){location.reload();return}
+        ls.set("tp:guest",false);AUTH.start(u);
+      }else if(AUTH.user){ls.set("tp:role",null);location.reload()}
+      else if(ls.get("tp:guest",false))AUTH.startGuest();
+      else LG.show();
+    });
+    firebase.auth().getRedirectResult().catch(function(e){LG.err(e)});
   }catch(e){netFail(e);res(false)}
 });
 function ref(p){return fdb.doc(ROOT+"/"+p)}
@@ -1364,7 +1437,7 @@ function useLocal(){
   fire("store");
 }
 ready.then(function(ok){
-  if(!ok){useLocal();return}
+  if(!ok){useLocal();if(AUTH.guest)heartbeat();return}
   store.mode="db";
   var t=setTimeout(function(){if(!store.loaded){store.slow=true;fire("store")}},10000);
   fdb.collection(ROOT+"/scripts").onSnapshot(function(snap){
@@ -1373,8 +1446,18 @@ ready.then(function(ok){
     fire("store");
   },function(e){clearTimeout(t);netFail(e);useLocal()});
 
+  /* roteiros deixados para esta conta em "migracao" (ex.: vindos do app antigo): grava e apaga o pacote */
+  lref("migracao").get().then(function(s){
+    var m=s.val();if(!m||typeof m!=="object")return;
+    var ids=Object.keys(m).filter(function(id){return /^[A-Za-z0-9_-]{1,80}$/.test(id)});
+    return Promise.all(ids.map(function(id){
+      var x=m[id]||{},up=num(x.updated,0)||Date.now();
+      return ref("scripts/"+id).set({title:String(x.title||"").slice(0,300),text:String(x.text||""),updated:up,done:num(x.done,0),pos:num(x.pos,0)||up,grupo:String(x.grupo||"").slice(0,40)});
+    })).then(function(){return lref("migracao").remove()}).then(function(){if(ids.length)toast(ids.length+" roteiros trazidos para a sua conta")});
+  }).catch(function(e){console.warn("Migração:",e)});
+
   /* tempo real: estado do tablet, sinal do controle */
-  lref("live/tablet").on("value",function(s){var d=s.val();if(d&&P2P.ok()&&role==="controle")return;LIVE.tablet=d;LIVE.tabletAt=Date.now();fire("live")},liveErr);
+  lref("live/tablet").on("value",function(s){var d=s.val();if(role==="controle"&&(CODE.ctl||(d&&P2P.ok())))return;LIVE.tablet=d;LIVE.tabletAt=Date.now();fire("live")},liveErr);
   lref("live/controller").on("value",function(s){var d=s.val();if(d&&P2P.ok()&&role==="tablet")return;LIVE.controller=d;fire("live")},liveErr);
   var first=true;
   lref("live/cmd").on("value",function(s){
@@ -1393,12 +1476,21 @@ function tabletLive(){var d=LIVE.tablet;return isOn(d)&&d.dev!==DEVICE?d:null}
 function controllerLive(){var d=LIVE.controller;return isOn(d)&&d.dev!==DEVICE?d:null}
 
 var CMD={n:0,last:null};
+/* código de 6 letras/números: a tela convidada mostra, o controle digita */
+var CODE_ABC="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+function cleanCode(v){return String(v||"").toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/[01IOL]/g,"").slice(0,6)}
+CODE.mine=cleanCode(ls.get("tp:mycode",""));
+if(CODE.mine.length!==6){CODE.mine="";for(var ci=0;ci<6;ci++)CODE.mine+=CODE_ABC.charAt(Math.floor(Math.random()*CODE_ABC.length));ls.set("tp:mycode",CODE.mine)}
+CODE.ctl=cleanCode(ls.get("tp:code",""));if(CODE.ctl.length!==6)CODE.ctl="";
 /* ======================================================================
    LIGAÇÃO DIRETA (provisória): tela e controle conversam aparelho a aparelho
    pelo PeerJS, sem gastar gravações do Firebase. Os roteiros continuam vindo do Firebase.
    ====================================================================== */
 var PEER_SRC="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js";
-var P2P={peer:null,conns:[],id:"smktp-"+ROOT.replace(/[^a-z0-9]+/gi,"-")+"-x9q4",timer:0,retryT:0,role:null};
+var P2P={peer:null,conns:[],timer:0,retryT:0,role:null};
+/* a tela se registra com o endereço da conta (ou do código, se for convidada); o controle liga para a conta ou para o código digitado */
+P2P.myId=function(){return AUTH.guest?"tpc-"+CODE.mine:"tpk-"+(AUTH.user?AUTH.user.uid:"x")};
+P2P.target=function(){return CODE.ctl?"tpc-"+CODE.ctl:"tpk-"+(AUTH.user?AUTH.user.uid:"x")};
 P2P.live=function(){return P2P.conns.filter(function(c){return c.open})};
 P2P.ok=function(){return P2P.live().length>0};
 P2P.sendAll=function(m){P2P.live().forEach(function(c){try{c.send(m)}catch(e){}})};
@@ -1441,7 +1533,7 @@ P2P.dial=function(){
   P2P.conns.forEach(function(c){if(!c.open)try{c.close()}catch(e){}});
   P2P.conns=P2P.conns.filter(function(c){return c.open});
   if(P2P.ok())return;
-  try{P2P.track(P2P.peer.connect(P2P.id,{reliable:true}))}catch(e){}
+  try{P2P.track(P2P.peer.connect(P2P.target(),{reliable:true}))}catch(e){}
 };
 P2P.start=function(r){
   P2P.stop();P2P.role=r;
@@ -1449,7 +1541,7 @@ P2P.start=function(r){
     if(role!==r||P2P.role!==r||!window.Peer)return;
     var pe;
     if(r==="tablet"){
-      pe=new window.Peer(P2P.id,{debug:0});
+      pe=new window.Peer(P2P.myId(),{debug:0});
       pe.on("connection",function(c){P2P.track(c)});
       pe.on("error",function(e){
         /* o nome ainda está preso a uma sessão anterior: tenta de novo em instantes */
@@ -1477,13 +1569,14 @@ window.addEventListener("pagehide",function(){P2P.stop()});
 function cmd(a,extra){
   var d={a:a,id:DEVICE+"-"+(++CMD.n),from:DEVICE,t:Date.now()};
   if(extra)for(var k in extra)d[k]=extra[k];
-  if(P2P.cmd(d))return;
+  if(P2P.cmd(d)||CODE.ctl)return;
   if(NET.state!=="ok")return;
   lref("live/cmd").set(d).catch(liveErr);
 }
 function heartbeat(){
   if(!role||document.hidden)return;
   if(role==="controle")P2P.ctrl();
+  if(role==="tablet"&&NET.state==="guest")T.pub(true);
   if(NET.state!=="ok")return;
   if(role==="controle"&&!P2P.ok())lref("live/controller").set({dev:DEVICE,seen:Date.now()}).catch(liveErr);
   if(role==="tablet")T.pub(true);
@@ -1673,11 +1766,22 @@ T.status=function(){
   if(NET.state==="denied"){st="off";tx="Firebase recusou o acesso"}
   else if(NET.state==="off"){st="off";tx="Sem conexão"}
   else if(NET.state==="wait"){st="wait";tx="Conectando"}
+  else if(NET.state==="guest"){st=c?"live":"wait";tx=c?"Controle conectado":"Código "+CODE.mine}
   else if(quotaHit()&&!c){st="off";tx="Limite do Firebase atingido"}
   else if(c){st="live";tx="Controle conectado"}
   else{st="wait";tx="Sem controle"}
   p.dataset.s=st;t.textContent=tx;
-  tHint.textContent=c?"Pronto. Inicie pelo controle ou toque na tela.":"Pronto. Toque na tela para começar.";
+  tHint.textContent=c?"Pronto. Inicie pelo controle ou toque na tela.":(NET.state==="guest"?"Código desta tela: "+CODE.mine+". Digite no controle para conectar.":"Pronto. Toque na tela para começar.");
+  if(NET.state==="guest"){
+    tEmpty.textContent="";
+    if(c)tEmpty.textContent="Escolha um roteiro no controle.";
+    else{
+      var ga=document.createElement("span");ga.textContent="Código desta tela";
+      var gb=document.createElement("b");gb.className="gcode";gb.textContent=CODE.mine;
+      var gc=document.createElement("span");gc.textContent="No controle, toque em Conectar por código e digite.";
+      tEmpty.appendChild(ga);tEmpty.appendChild(gb);tEmpty.appendChild(gc);
+    }
+  }
 };
 T.onCmd=function(d){
   switch(d.a){
@@ -1993,16 +2097,18 @@ C.renderRemote=function(){
 
   rHint.classList.toggle("bad",NET.state==="denied"||NET.state==="off");
   $("#qrBtn2").hidden=!!p||NET.state==="denied"||NET.state==="off";
+  $("#rCode").hidden=!!p||!!CODE.ctl;$("#rCodeOn").hidden=!CODE.ctl;$("#rCodeV").textContent=CODE.ctl;
   rHint.textContent="";
   if(NET.state==="denied"){
     rHint.hidden=false;
-    rHint.appendChild(document.createTextNode("O Firestore do projeto smk-agency recusou o acesso. No console do Firebase, em Firestore › Regras, adicione dentro de match /databases/{database}/documents:"));
-    var pre=document.createElement("pre");pre.textContent=RULE;rHint.appendChild(pre);
+    rHint.textContent="O Firebase recusou o acesso à sua conta. Saia da conta e entre de novo.";
   }else if(NET.state==="off"){
     rHint.hidden=false;rHint.textContent="Sem conexão com o Firebase. Você ainda pode escrever roteiros neste aparelho.";
   }else if(quotaHit()&&!p){
     rHint.hidden=false;rHint.classList.add("bad");
     rHint.textContent="O Firebase (plano gratuito) atingiu o limite de gravações do dia, então os aparelhos não conseguem conversar. O limite volta sozinho por volta das 5h (horário de Brasília).";
+  }else if(!p&&CODE.ctl){
+    rHint.hidden=false;rHint.textContent="Procurando a tela com o código "+CODE.ctl+". Confira se ela está aberta e mostrando esse código.";
   }else if(!p){
     rHint.hidden=false;rHint.textContent="Nenhuma tela de leitura conectada. Escaneie o QR code com a câmera do aparelho, ou abra este mesmo link nele e escolha Tela de leitura.";
   }else if(p.ver!==APP_VER){
@@ -2411,13 +2517,32 @@ onEvt("live",function(){if(role==="controle"){C.renderRemote();C.renderList()}})
 /* ======================================================================
    QR CODE PARA ABRIR NO TABLET (o desenho do QR é fixo no HTML: abre .../teleprompter/#tablet)
    ====================================================================== */
-var QR_URL="https://smk-agency.github.io/teleprompter/#tablet";
+var QR_URL=location.origin+location.pathname+"#tablet";
+var QR_SRC="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
 function qrOpen(){
   var d=$("#qrD");$("#qrCopy").textContent="Copiar link";
+  $("#qrUrl").textContent=QR_URL.replace(/^https?:\/\//,"");
+  var box=$("#qrBox");
+  if(!box.firstChild)loadLib(QR_SRC).then(function(){
+    var q=window.qrcode(0,"M");q.addData(QR_URL);q.make();
+    box.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
+  }).catch(function(){box.textContent="Sem internet para gerar o QR code."});
   if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
 function qrClose(){var d=$("#qrD");if(d.close)d.close();else d.removeAttribute("open")}
 $("#qrBtn").addEventListener("click",qrOpen);
+function setCtlCode(v){
+  CODE.ctl=v;ls.set("tp:code",v);LIVE.tablet=null;
+  if(role==="controle")P2P.start("controle");
+  fire("live");
+}
+$("#rCode").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=cleanCode($("#rCodeIn").value);
+  if(v.length!==6){toast("O código tem 6 letras e números. Confira na tela de leitura.");return}
+  $("#rCodeIn").value="";$("#rCodeIn").blur();setCtlCode(v);
+});
+$("#rCodeX").addEventListener("click",function(){setCtlCode("")});
 $("#qrBtn2").addEventListener("click",qrOpen);
 $("#qrBtn3").addEventListener("click",qrOpen);
 $("#qrX").addEventListener("click",qrClose);
@@ -2492,6 +2617,7 @@ function enter(r){
   P2P.start(r);
 }
 function leave(){
+  if(AUTH.guest){P2P.stop();if(role==="tablet")T.stop();exitGuest();return}
   P2P.stop();
   if(role==="tablet")T.stop();
   if(role==="controle")C.stop();
@@ -2535,10 +2661,89 @@ $$(".pick").forEach(function(b){b.addEventListener("click",function(){
   if(b.dataset.role==="tablet")showStep(2);else enter(b.dataset.role);
 })});
 $("#kBack").addEventListener("click",function(){showStep(1)});
-var h="";try{h=(location.hash||"").slice(1)}catch(e){}
-if(h==="controle")enter("controle");
-else if(h==="tablet"&&ls.get("tp:kind",null))enter("tablet");
-else{picker.hidden=false;showStep(h==="tablet"?2:1)}
+/* ======================================================================
+   LOGIN
+   ====================================================================== */
+var LG={signup:false,busy:false};
+var LG_ERR={
+  "auth/invalid-credential":"E-mail ou senha incorretos.","auth/wrong-password":"E-mail ou senha incorretos.","auth/user-not-found":"Não existe conta com esse e-mail. Toque em Ainda não tenho conta.",
+  "auth/invalid-login-credentials":"E-mail ou senha incorretos.","auth/email-already-in-use":"Já existe uma conta com esse e-mail. Entre com a senha, ou use Esqueci a senha.",
+  "auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.","auth/invalid-email":"Esse e-mail não parece certo. Confira e tente de novo.",
+  "auth/missing-password":"Digite a senha.","auth/too-many-requests":"Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
+  "auth/network-request-failed":"Sem internet. Confira a conexão e tente de novo.","auth/popup-blocked":"O navegador bloqueou a janela do Google. Tente de novo.",
+  "auth/unauthorized-domain":"Este endereço ainda não está liberado para login.","auth/account-exists-with-different-credential":"Esse e-mail já tem conta com outro jeito de entrar. Use e-mail e senha."
+};
+LG.msg=function(t,ok){var m=$("#lgMsg");m.hidden=!t;m.textContent=t||"";m.classList.toggle("ok",!!ok)};
+LG.err=function(e){
+  var c=e&&e.code||"";
+  if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"||c==="auth/user-cancelled")return;
+  LG.msg(LG_ERR[c]||"Não deu para entrar agora. Tente de novo.");console.warn("Login:",e);
+};
+LG.show=function(){
+  picker.hidden=true;$("#login").hidden=false;
+  $$(".rise",$("#login")).forEach(function(el,i){el.style.animationDelay=(i*55)+"ms"});
+  var w=$(".lg-wrap");w.classList.remove("go");void w.offsetWidth;w.classList.add("go");
+};
+LG.setMode=function(up){
+  LG.signup=up;LG.msg("");
+  $("#lgH").innerHTML=up?"Crie sua <em>conta</em>":"Entre na sua <em>conta</em>";
+  $("#lgGo").textContent=up?"Criar conta":"Entrar";
+  $("#lgMode").textContent=up?"Já tenho conta":"Ainda não tenho conta";
+  $("#lgForgot").hidden=up;
+  $("#lgPass").setAttribute("autocomplete",up?"new-password":"current-password");
+};
+LG.lock=function(on){LG.busy=on;$("#lgGo").disabled=on;$("#lgGoogle").disabled=on};
+$("#lgMode").addEventListener("click",function(){LG.setMode(!LG.signup)});
+$("#lgGoogle").addEventListener("click",function(){
+  if(LG.busy||!window.firebase)return;LG.msg("");LG.lock(true);
+  var pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account"});
+  firebase.auth().signInWithPopup(pv).catch(function(e){
+    var c=e&&e.code||"";
+    /* app instalado em alguns celulares não abre janela: entra pela página do Google */
+    if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment")return firebase.auth().signInWithRedirect(pv);
+    LG.err(e);
+  }).then(function(){LG.lock(false)},function(e){LG.lock(false);LG.err(e)});
+});
+$("#lgForm").addEventListener("submit",function(e){
+  e.preventDefault();if(LG.busy||!window.firebase)return;
+  var em=$("#lgEmail").value.trim(),pw=$("#lgPass").value;
+  if(!em){LG.msg("Digite o e-mail.");return}
+  if(!pw){LG.msg("Digite a senha.");return}
+  if(LG.signup&&pw.length<6){LG.msg(LG_ERR["auth/weak-password"]);return}
+  LG.msg("");LG.lock(true);
+  var a=firebase.auth(),p=LG.signup?a.createUserWithEmailAndPassword(em,pw):a.signInWithEmailAndPassword(em,pw);
+  p.then(function(){LG.lock(false)},function(er){LG.lock(false);LG.err(er)});
+});
+$("#lgForgot").addEventListener("click",function(){
+  var em=$("#lgEmail").value.trim();
+  if(!em){LG.msg("Digite seu e-mail no campo acima e toque de novo em Esqueci a senha.");$("#lgEmail").focus();return}
+  firebase.auth().languageCode="pt-BR";
+  firebase.auth().sendPasswordResetEmail(em).then(function(){LG.msg("Se existir conta com esse e-mail, enviamos um link para criar uma senha nova. Confira também o spam.",true)},LG.err);
+});
+$("#lgGuest").addEventListener("click",function(){ls.set("tp:guest",true);AUTH.startGuest()});
+$("#acctOut").addEventListener("click",function(){
+  if(!confirm("Sair da conta neste aparelho?"))return;
+  ls.set("tp:role",null);firebase.auth().signOut();
+});
+function exitGuest(){ls.set("tp:guest",false);ls.set("tp:role",null);try{history.replaceState(null,"",location.pathname)}catch(e){}location.reload()}
+$("#kBack").addEventListener("click",function(e){if(AUTH.guest){e.stopImmediatePropagation();exitGuest()}},true);
+
+AUTH.boot=function(){
+  $("#login").hidden=true;
+  $("#acctT").textContent=AUTH.user?("Conta: "+(AUTH.user.email||AUTH.user.displayName||"")):"";
+  $(".acct").hidden=!AUTH.user;
+  var h="";try{h=(location.hash||"").slice(1)}catch(e){}
+  if(AUTH.guest){
+    $("#kBack").textContent="Entrar com uma conta";
+    if(ls.get("tp:kind",null)&&(h==="tablet"||ls.get("tp:role",null)==="tablet"))enter("tablet");
+    else{picker.hidden=false;showStep(2)}
+    return;
+  }
+  if(h==="controle")enter("controle");
+  else if(h==="tablet"&&ls.get("tp:kind",null))enter("tablet");
+  else{picker.hidden=false;showStep(h==="tablet"?2:1)}
+};
+if(!window.firebase)LG.show();
 })();
 </script>
 </body>
