@@ -115,7 +115,8 @@ Os roteiros antigos da SMK continuam guardados no projeto `smk-agency`, em `tele
 - Conta nova: 7 dias de teste com tudo liberado, contados da criação do perfil (`perfis/{uid}.criado`, hora do servidor).
 - Depois disso, sem assinatura em dia, a conta não lê nem grava roteiros (as regras do Firestore barram) e o controle mostra só a tela "Sua assinatura não está ativa".
 - Planos: Mensal R$ 29, Trimestral R$ 24 por mês (R$ 72 de uma vez) e Anual R$ 19 por mês (R$ 228 de uma vez).
-  O cliente paga pelo link do Mercado Pago de cada plano e manda o comprovante no WhatsApp. Só aparecem os planos que têm link.
+  O cliente paga pelo link do Mercado Pago de cada plano e toca em "Já paguei, confirmar pagamento" (`pedidos/{uid}`). Só aparecem os planos que têm link.
+  O administrador vê "N pagamentos para conferir", confere no Mercado Pago e toca em Liberar (soma os meses do plano e apaga o pedido) ou Recusar.
 - Administração: na escolha de modo, link "Administração" (só para as contas em `ADMINS`, a mesma lista das regras). Lá você
   configura preço e link de cada plano e o WhatsApp (`config/pagamento`), e libera cada conta com "+1 mês", "+3 meses" ou "+1 ano" (`planos/{uid}.ate`).
 

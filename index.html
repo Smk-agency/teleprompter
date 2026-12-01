@@ -833,6 +833,12 @@ dialog.payd{width:min(440px,calc(100vw - 24px))}
   .pay-key{padding:5px 5px 5px 10px}
   .pay-key code{font-size:.95rem}
 }
+.btn.conf{background:transparent;border:1.5px solid #8B7CFF;color:#CFC8FF}
+.btn.conf:hover:not(:disabled){background:rgba(139,124,255,.12)}
+.btn.done{background:rgba(60,200,140,.14);border:1.5px solid rgba(60,200,140,.45);color:#9BE7C4}
+.pay-step .c small+small{margin-top:-2px}
+.adm-row.pend{border-color:#8B7CFF;background:linear-gradient(135deg,rgba(91,124,255,.14),rgba(160,92,255,.1))}
+.adm-row .who small.pd{color:#CFC8FF;font-weight:700}
 .pay-note.wait{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--muted)}
 .adm-h{margin:6px 0 0;font-size:1rem}
 .adm-cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -972,7 +978,7 @@ dialog.payd{width:min(440px,calc(100vw - 24px))}
 
   <div class="card lockbox" id="lockBox" hidden>
     <h2>Sua assinatura não está ativa</h2>
-    <p class="note">O teste grátis de 7 dias terminou. Assine o Teleprompter Remoto para voltar a usar tudo. Seus roteiros e pastas continuam guardados e voltam em poucos minutos depois do pagamento.</p>
+    <p class="note" id="lockTxt">O teste grátis de 7 dias terminou. Assine o Teleprompter Remoto para voltar a usar tudo. Seus roteiros e pastas continuam guardados e voltam em poucos minutos depois do pagamento.</p>
     <div class="ph-b"><button class="btn primary" id="lockGo" type="button">Assinar</button><button class="btn ghost" id="lockOut" type="button">Sair da conta</button></div>
   </div>
   <div class="plano" id="plano" hidden><span id="planoT"></span><button class="btn primary sm" id="planoGo" type="button">Assinar</button></div>
@@ -1251,7 +1257,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-12-01i"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01j"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -2767,8 +2773,12 @@ C.renderPlano=function(){
   var st=PLANO.state(),b=$("#plano"),txt="",bad=false,btn="Assinar";
   if(st.k==="teste")txt=st.dias<=1?"Último dia do teste grátis.":"Teste grátis: faltam "+st.dias+" dias.";
   else if(st.k==="fim"){bad=false;txt=""}
+  if(PLANO.admin()&&PLANO.pend.length){txt=PLANO.pend.length===1?"1 pagamento para conferir.":PLANO.pend.length+" pagamentos para conferir.";btn="Abrir"}
   else if(st.k==="pago"&&st.dias<=5){txt=st.dias<=1?"Sua assinatura vence hoje.":"Sua assinatura vence em "+st.dias+" dias.";btn="Renovar"}
   b.hidden=!txt;b.classList.toggle("bad",bad);$("#planoT").textContent=txt;$("#planoGo").textContent=btn;
+  var esp=PLANO.esperando();
+  $("#lockTxt").textContent=esp?"Recebemos a confirmação do pagamento do plano "+esp.plano+". Assim que conferirmos, sua conta é liberada sozinha, em poucos minutos.":"O teste grátis de 7 dias terminou. Assine o Teleprompter Remoto para voltar a usar tudo. Seus roteiros e pastas continuam guardados e voltam em poucos minutos depois do pagamento.";
+  $("#lockGo").textContent=esp?"Ver pagamento":"Assinar";
   var lock=st.k==="fim";
   document.body.classList.toggle("bloq",lock);
   $("#lockBox").hidden=!lock;$("#shell").hidden=lock;$("#cTabs").hidden=lock;
@@ -2938,7 +2948,7 @@ $("#kBack").addEventListener("click",function(){showStep(1)});
    ====================================================================== */
 var ADMINS=["l3iPXunuFSaydGCPXPZAseULWQh1"]; /* contas que liberam assinaturas (mesma lista das regras) */
 var TESTE_DIAS=7,DIA=864e5,PRECO_PADRAO="R$ 29";
-var PLANO={perfil:null,plano:null,cfg:{},got:0,criando:false};
+var PLANO={perfil:null,plano:null,cfg:{},got:0,criando:false,pedido:null,pend:[]};
 PLANO.admin=function(){return !!(AUTH.user&&ADMINS.indexOf(AUTH.user.uid)>=0)};
 PLANO.ms=function(v){return v&&typeof v.toMillis==="function"?v.toMillis():num(v,0)};
 PLANO.state=function(){
@@ -2954,6 +2964,11 @@ PLANO.state=function(){
   return {k:"fim",ate:Math.max(fim,ate)};
 };
 PLANO.bloq=function(){return PLANO.state().k==="fim"};
+PLANO.esperando=function(){
+  var pd=PLANO.pedido;if(!pd)return null;
+  var lib=PLANO.plano?PLANO.ms(PLANO.plano.atualizado):0;
+  return PLANO.ms(pd.quando)>lib?pd:null;
+};
 PLANO.ativo=function(){var k=PLANO.state().k;return k==="admin"||k==="pago"||k==="teste"};
 PLANO.start=function(){
   var u=AUTH.user;if(!u||!fdb)return;
@@ -2970,6 +2985,12 @@ PLANO.start=function(){
   },function(e){console.warn("Perfil:",e)});
   fdb.doc("planos/"+u.uid).onSnapshot(function(s){PLANO.plano=s.exists?s.data():null;PLANO.got|=2;fire("plano")},function(e){console.warn("Plano:",e);PLANO.got|=2;fire("plano")});
   fdb.doc("config/pagamento").onSnapshot(function(s){PLANO.cfg=s.exists?(s.data()||{}):{};fire("plano")},function(){});
+  fdb.doc("pedidos/"+u.uid).onSnapshot(function(s){PLANO.pedido=s.exists?s.data({serverTimestamps:"estimate"}):null;fire("plano")},function(){});
+  /* administrador: pagamentos informados que ainda não foram conferidos */
+  if(PLANO.admin())fdb.collection("pedidos").onSnapshot(function(q){
+    PLANO.pend=q.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"})||{};return {uid:d.id,plano:String(x.plano||""),valor:num(x.valor,0),email:String(x.email||""),quando:PLANO.ms(x.quando)}});
+    fire("plano");if($("#admD").open)ADM.render();
+  },function(e){console.warn("Pedidos:",e)});
 };
 /* virada do dia: o aviso e o bloqueio mudam sem recarregar */
 setInterval(function(){if(AUTH.user)fire("plano")},60000);
@@ -3036,8 +3057,15 @@ PAY.open=function(){
       var c2=step("Faça o pagamento",quanto+(mp?" Cartão de crédito, Pix ou saldo do Mercado Pago.":""));
       var a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.className="btn primary full";a.textContent="Pagar "+brl(tot)+(mp?" pelo Mercado Pago":"");c2.appendChild(a);
     }
+    var esp=PLANO.esperando();
+    var c4=step("Confirme o pagamento",esp?"Recebemos a confirmação do plano "+esp.plano+" ("+brl(esp.valor)+"). Estamos conferindo no Mercado Pago e sua conta é liberada sozinha em poucos minutos.":"Depois de pagar, volte aqui e toque no botão. A gente confere e libera sua conta.");
+    var cf=document.createElement("button");cf.type="button";cf.className="btn full "+(esp?"done":"conf");
+    cf.textContent=esp?"Pagamento informado ✓":"Já paguei, confirmar pagamento";
+    cf.addEventListener("click",function(){PAY.confirm(pk,tot,cf)});
+    c4.appendChild(cf);
+    if(esp&&esp.plano!==pk.nome){var sm2=document.createElement("small");sm2.textContent="Pagou outro plano? Toque no botão para trocar para o "+pk.nome+".";c4.appendChild(sm2)}
     if(c.whats){
-      var c3=step("Envie o comprovante","O plano e o e-mail da sua conta já vão juntos na mensagem.");
+      var c3=step("Quer agilizar?","Mande o comprovante no WhatsApp. O plano e o e-mail da sua conta já vão juntos na mensagem.");
       var w=document.createElement("a");w.className="btn wa full";w.target="_blank";w.rel="noopener";
       w.href="https://wa.me/"+waNum(c.whats)+"?text="+encodeURIComponent("Olá! Paguei o plano "+pk.nome+" ("+brl(tot)+") do Teleprompter Remoto. E-mail da minha conta: "+em);
       w.textContent="Enviar pelo WhatsApp";c3.appendChild(w);
@@ -3045,11 +3073,24 @@ PAY.open=function(){
   }
   var ok=!!pk,note=$("#payNote");
   note.classList.toggle("wait",!ok);
-  note.textContent=ok?"Sua conta é liberada em poucos minutos depois do comprovante. O app atualiza sozinho, sem precisar sair.":"As formas de pagamento ainda estão sendo configuradas. Fale com quem te indicou o app para assinar.";
+  note.textContent=ok?"Sua conta é liberada em poucos minutos depois da confirmação. O app atualiza sozinho, sem precisar sair.":"As formas de pagamento ainda estão sendo configuradas. Fale com quem te indicou o app para assinar.";
   var d=$("#payD");if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","")}
+  /* liberou com a janela aberta: fecha e avisa */
+  if(PLANO.state().k==="pago"&&PAY.wasLocked){PAY.wasLocked=false;d.close&&d.close();toast("Pronto! Sua assinatura está ativa.")}
+  PAY.wasLocked=PLANO.state().k!=="pago";
 };
+PAY.confirm=function(pk,tot,btn){
+  var esp=PLANO.esperando();
+  if(esp&&esp.plano===pk.nome){toast("Já recebemos. Sua conta é liberada em poucos minutos.");return}
+  btn.disabled=true;btn.textContent="Enviando…";
+  fdb.doc("pedidos/"+AUTH.user.uid).set({plano:pk.nome,valor:tot,email:String(AUTH.user.email||"").slice(0,200),quando:firebase.firestore.FieldValue.serverTimestamp()})
+    .then(function(){toast("Pagamento informado. Já já sua conta é liberada.")},function(e){btn.disabled=false;btn.textContent="Já paguei, confirmar pagamento";toast("Não deu para enviar ("+(e&&e.code||"erro")+"). Tente de novo.")});
+};
+/* a janela aberta acompanha o pedido e a liberação */
+onEvt("plano",function(){if(PLANO.admin())$("#admBtn").textContent="Administração"+(PLANO.pend.length?" ("+PLANO.pend.length+")":"")});
+onEvt("plano",function(){var d=$("#payD");if(d.open&&AUTH.user)PAY.open()});
 $("#payX").addEventListener("click",function(){var d=$("#payD");if(d.close)d.close();else d.removeAttribute("open")});
-$("#planoGo").addEventListener("click",PAY.open);
+$("#planoGo").addEventListener("click",function(){if(PLANO.admin()&&PLANO.pend.length)ADM.open();else PAY.open()});
 
 /* ---------- administração ---------- */
 var ADM={rows:[]};
@@ -3085,16 +3126,27 @@ ADM.render=function(){
   var pagos=ADM.rows.filter(function(r){return r.ate>Date.now()}).length;
   $("#admN").textContent=ADM.rows.length+(ADM.rows.length===1?" conta":" contas")+" · "+pagos+(pagos===1?" paga":" pagas");
   if(!rows.length){list.textContent=q?"Nenhuma conta com esse e-mail.":"Nenhuma conta ainda.";return}
+  var pmap={};PLANO.pend.forEach(function(x){pmap[x.uid]=x});
+  rows=rows.slice().sort(function(a,b){return (pmap[b.uid]?pmap[b.uid].quando:0)-(pmap[a.uid]?pmap[a.uid].quando:0)});
+  var np=PLANO.pend.length;if(np)$("#admN").textContent+=" · "+np+(np===1?" para conferir":" para conferir");
   rows.forEach(function(r){
-    var row=document.createElement("div");row.className="adm-row";
+    var pd=pmap[r.uid];
+    var row=document.createElement("div");row.className="adm-row"+(pd?" pend":"");
     var who=document.createElement("div");who.className="who";
     var b=document.createElement("b");b.textContent=r.email;
     var st=ADM.status(r),sm=document.createElement("small");sm.textContent=st.t+" · criada em "+fmtDia(r.criado);if(st.c)sm.className=st.c;
-    who.appendChild(b);who.appendChild(sm);row.appendChild(who);
+    who.appendChild(b);who.appendChild(sm);
+    if(pd){var ps=document.createElement("small");ps.className="pd";ps.textContent="Pediu liberação: "+pd.plano+" "+brl(pd.valor)+" · "+fmtDia(pd.quando)+" às "+new Date(pd.quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});who.appendChild(ps)}
+    row.appendChild(who);
     if(ADMINS.indexOf(r.uid)<0){
       var acts=document.createElement("div");acts.className="acts";
       var mk=function(txt,fn,cls){var x=document.createElement("button");x.type="button";x.className="btn sm"+(cls?" "+cls:"");x.textContent=txt;x.addEventListener("click",function(){fn(r,x)});acts.appendChild(x)};
-      mk("+1 mês",function(r,x){ADM.add(r,30,x)},"primary");
+      if(pd){
+        var dias=/anual/i.test(pd.plano)?365:/trimestral/i.test(pd.plano)?91:30;
+        mk("Liberar "+pd.plano,function(r,x){ADM.add(r,dias,x)},"primary");
+        mk("Recusar",function(r,x){if(!confirm("Recusar o pedido de "+r.email+"? Ele some da lista e a conta continua sem assinatura."))return;x.disabled=true;fdb.doc("pedidos/"+r.uid).delete().then(function(){toast("Pedido recusado")},function(e){x.disabled=false;toast("Não deu ("+(e&&e.code||"erro")+")")})},"ghost");
+      }
+      mk("+1 mês",function(r,x){ADM.add(r,30,x)},pd?"":"primary");
       mk("+3 meses",function(r,x){ADM.add(r,91,x)});
       mk("+1 ano",function(r,x){ADM.add(r,365,x)});
       if(r.ate>Date.now())mk("Encerrar",ADM.end,"ghost");
@@ -3108,7 +3160,7 @@ ADM.add=function(r,dias,btn){
   var base=Math.max(Date.now(),r.ate||0),ate=base+dias*DIA;
   btn.disabled=true;
   fdb.doc("planos/"+r.uid).set({ate:firebase.firestore.Timestamp.fromMillis(ate),email:r.email,atualizado:firebase.firestore.FieldValue.serverTimestamp()})
-    .then(function(){r.ate=ate;ADM.render();toast(r.email+": liberado até "+fmtDia(ate))},function(e){btn.disabled=false;toast("Não deu para liberar ("+(e&&e.code||"erro")+")")});
+    .then(function(){r.ate=ate;fdb.doc("pedidos/"+r.uid).delete().catch(function(){});ADM.render();toast(r.email+": liberado até "+fmtDia(ate))},function(e){btn.disabled=false;toast("Não deu para liberar ("+(e&&e.code||"erro")+")")});
 };
 ADM.end=function(r,btn){
   if(!confirm("Encerrar a assinatura de "+r.email+" agora? A conta volta a ficar só para leitura."))return;
