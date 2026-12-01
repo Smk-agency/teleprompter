@@ -112,3 +112,15 @@ GitHub Pages, branch `main`, pasta raiz. Um único `index.html`, sem build.
 A cada publicação, troque `APP_VER` no `index.html`. Telas e controles abertos checam o site a cada 90 s e quando voltam para a frente.
 Com versão nova, a tela de leitura recarrega sozinha quando está parada, e o controle recarrega se ninguém estiver digitando.
 O controle também pede para a tela se atualizar quando ela está numa versão diferente.
+
+## Versão beta para vender (pasta `app/`)
+
+Endereço: https://smk-agency.github.io/teleprompter/app/
+
+É uma cópia do app com contas de usuário, num projeto Firebase próprio (`teleprompter-smk`), separado do SMK OS. O app da SMK, na raiz, não muda.
+
+- **Login:** com Google ou e-mail e senha. Cada conta tem a própria pasta (`contas/{uid}`), e as regras do Firebase impedem uma conta de ver a de outra.
+- **Mesma conta nos dois aparelhos:** a tela e o controle se conectam sozinhos.
+- **Tela sem conta:** no login, "Usar este aparelho só como tela de leitura". A tela mostra um código de 6 letras, e no controle você toca em "Conectar por código" e digita. Essa tela recebe o roteiro direto do controle e não guarda nada no Firebase.
+- Regras publicadas pela CLI: `firebase deploy --only firestore:rules,database --project teleprompter-smk`.
+- Ao publicar uma versão nova do beta, troque `APP_VER` em `app/index.html`. Mudanças feitas no app da raiz não passam sozinhas para o beta.
