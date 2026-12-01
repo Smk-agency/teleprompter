@@ -760,9 +760,15 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
 .acct span{overflow-wrap:anywhere}
 .codebox{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;font-size:.88rem;color:var(--muted)}
 .cb-row{display:flex;gap:8px}
-.cb-row input{flex:1;min-width:0;letter-spacing:.18em;text-transform:uppercase}
+.cb-row input{flex:1;min-width:0}
+.codebox .cb-row input{letter-spacing:.18em;text-transform:uppercase}
 .codeon{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-size:.9rem}
 .codeon b{letter-spacing:.14em}
+.drv{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+.drv .note{margin:0}
+.drv input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(3,6,14,.45);color:var(--ink);font-size:.95rem}
+.drv-msg{margin:0;font-size:.9rem;color:var(--muted)}
+.drv-msg.bad{color:#FFC2C2}
 .gcode{display:block;margin:10px 0 14px;font-size:clamp(48px,12vw,120px);line-height:1;letter-spacing:.14em;color:#fff;font-weight:800}
 </style>
 </head>
@@ -983,6 +989,11 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
     <div class="mwrap">
       <div class="mhead"><h2 id="impH">Importar roteiros</h2><button class="btn ghost sm" id="impX" type="button">Fechar</button></div>
       <div class="mbody" id="impIn">
+        <form class="drv" id="drvF">
+          <p class="note"><b>Pasta do Google Drive:</b> cole o link da pasta com os roteiros. Ela precisa estar compartilhada como <i>Qualquer pessoa com o link</i>. Você escolhe quais entram.</p>
+          <div class="cb-row"><input id="drvUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" aria-label="Link da pasta do Google Drive"><button class="btn primary sm" id="drvGo" type="submit">Ver roteiros</button></div>
+          <p class="drv-msg" id="drvMsg" role="status" hidden></p>
+        </form>
         <p class="note"><b>Escolher arquivos:</b> selecione vários arquivos do Word (.docx), PDF ou .txt de uma vez. Cada arquivo vira um roteiro, com o nome do arquivo.</p>
         <p class="note"><b>Ou cole</b> abaixo um texto com vários roteiros juntos. O app separa um por um e mostra antes de salvar.</p>
         <textarea class="imp" id="impText" placeholder="Cole aqui o arquivo inteiro" aria-label="Texto com vários roteiros"></textarea>
@@ -1107,7 +1118,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-12-01a"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01b"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -2324,6 +2335,71 @@ $("#rDoneNext").addEventListener("click",function(){
   dnT=setTimeout(function(){b.textContent="Gravado, próximo roteiro"},2500);
 });
 
+
+/* ---------- Importar de uma pasta do Google Drive (pasta compartilhada com "qualquer pessoa com o link") ---------- */
+var DRIVE_KEY="AIzaSyAy_y23y3ZVTeDm0ZgIYRMCj1zC4-U4KiI"; /* chave só para a API do Drive, limitada ao endereço do app */
+var DRV={GDOC:"application/vnd.google-apps.document",FOLDER:"application/vnd.google-apps.folder"};
+DRV.id=function(u){
+  u=String(u||"").trim();
+  var m=u.match(/\/folders\/([A-Za-z0-9_-]{10,})/)||u.match(/[?&]id=([A-Za-z0-9_-]{10,})/)||u.match(/\/d\/([A-Za-z0-9_-]{10,})/);
+  if(m)return m[1];
+  return /^[A-Za-z0-9_-]{20,}$/.test(u)?u:"";
+};
+DRV.api=function(path,q){
+  var url="https://www.googleapis.com/drive/v3/"+path+"?key="+DRIVE_KEY+"&supportsAllDrives=true"+(q||"");
+  return fetch(url).then(function(r){
+    if(!r.ok)throw {status:r.status};
+    return r;
+  });
+};
+DRV.list=function(folder,grupo,depth,out){
+  var q="&includeItemsFromAllDrives=true&pageSize=1000&fields=files(id,name,mimeType)&q="+encodeURIComponent("'"+folder+"' in parents and trashed=false");
+  return DRV.api("files",q).then(function(r){return r.json()}).then(function(j){
+    var fs=(j.files||[]).slice().sort(function(a,b){return a.name.localeCompare(b.name,"pt-BR",{numeric:true,sensitivity:"base"})});
+    var subs=[];
+    fs.forEach(function(f){
+      if(f.mimeType===DRV.FOLDER){if(depth<2)subs.push(f);return}
+      if(f.mimeType===DRV.GDOC||/\.(docx|pdf|txt|md)$/i.test(f.name))out.push({id:f.id,mime:f.mimeType,name:f.name,grupo:grupo});
+    });
+    return subs.reduce(function(p,s){return p.then(function(){return DRV.list(s.id,s.name.trim().slice(0,40),depth+1,out)})},Promise.resolve());
+  }).then(function(){return out});
+};
+DRV.text=function(it){
+  if(it.mime===DRV.GDOC){
+    return DRV.api("files/"+it.id+"/export","&mimeType=text%2Fplain").then(function(r){return r.text()})
+      .catch(function(){return fetch("https://docs.google.com/document/d/"+it.id+"/export?format=txt").then(function(r){if(!r.ok)throw {status:r.status};return r.text()})});
+  }
+  return DRV.api("files/"+it.id,"&alt=media").then(function(r){return r.blob()}).then(function(b){
+    var f;try{f=new File([b],it.name)}catch(e){f=b;f.name=it.name}
+    return fileText(f);
+  });
+};
+DRV.msg=function(t,bad){var m=$("#drvMsg");m.hidden=!t;m.textContent=t||"";m.classList.toggle("bad",!!bad)};
+DRV.err=function(e){
+  var s=e&&e.status;
+  if(s===404||s===403)return "Não consegui abrir essa pasta. No Drive, toque em Compartilhar e mude o acesso para Qualquer pessoa com o link.";
+  if(s===400)return "Esse link não parece de uma pasta do Drive. Copie o link da pasta e cole de novo.";
+  return "Não deu para ler o Drive agora. Confira a internet e tente de novo.";
+};
+$("#drvF").addEventListener("submit",function(e){
+  e.preventDefault();
+  var id=DRV.id($("#drvUrl").value),b=$("#drvGo");
+  if(!id){DRV.msg("Cole o link da pasta do Google Drive (ele tem /folders/ no meio).",true);return}
+  b.disabled=true;DRV.msg("Abrindo a pasta…");
+  /* link de um documento só também vale */
+  var single=/\/document\/d\//.test($("#drvUrl").value);
+  var p=single?Promise.resolve([{id:id,mime:DRV.GDOC,name:"",grupo:""}]):DRV.list(id,"",0,[]);
+  p.then(function(list){
+    b.disabled=false;
+    if(!list.length){DRV.msg("Não achei documentos nessa pasta. O app lê Google Docs, Word (.docx), PDF e .txt.",true);return}
+    DRV.msg("");
+    var items=list.map(function(f){return {title:f.name.replace(/\.(docx|pdf|txt|md)$/i,"").trim(),text:"",drive:f,grupo:f.grupo}});
+    var gs={};items.forEach(function(x){if(x.grupo)gs[x.grupo]=1});
+    var ng=Object.keys(gs).length;
+    I.show(items,"Achei "+items.length+(items.length===1?" documento":" documentos")+(ng?" em "+ng+(ng===1?" pasta":" pastas"):"")+". Desmarque os que você não vai gravar e toque em Importar."+(ng?" Cada um entra na pasta com o mesmo nome da do Drive.":""));
+  },function(er){b.disabled=false;DRV.msg(DRV.err(er),true)});
+});
+
 /* ---------- Importar vários roteiros ---------- */
 var imp=$("#imp"),impText=$("#impText"),impList=$("#impList");
 var I={items:[]};
@@ -2361,7 +2437,8 @@ I.show=function(items,summary){
     var ti=document.createElement("input");ti.type="text";ti.className="it";ti.value=it.title;
     ti.placeholder=titleOf({title:"",text:it.text});ti.setAttribute("aria-label","Nome do roteiro "+(i+1));
     var sm=document.createElement("small");var w=words(it.text);
-    sm.textContent=(i+1)+" · "+w+(w===1?" palavra":" palavras")+" · "+it.text.replace(/\s+/g," ").slice(0,90);
+    sm.textContent=it.drive?((i+1)+" · "+(it.drive.mime===DRV.GDOC?"Google Docs":it.drive.name.split(".").pop().toUpperCase())+(it.grupo?" · pasta "+it.grupo:"")):
+      (i+1)+" · "+w+(w===1?" palavra":" palavras")+" · "+it.text.replace(/\s+/g," ").slice(0,90);
     cb.addEventListener("change",function(){it.on=cb.checked;row.classList.toggle("off",!cb.checked);I.count()});
     ti.addEventListener("input",function(){it.title=ti.value});
     box.appendChild(ti);box.appendChild(sm);row.appendChild(cb);row.appendChild(box);impList.appendChild(row);
@@ -2369,13 +2446,38 @@ I.show=function(items,summary){
   I.count();I.step(true);
 };
 I.save=function(){
-  var pick=I.items.filter(function(x){return x.on}).map(function(x){return {title:x.title.trim(),text:x.text}});
-  if(!pick.length)return;
+  var sel=I.items.filter(function(x){return x.on});
+  if(!sel.length)return;
+  if(sel.some(function(x){return x.drive})){
+    var b=$("#impSave"),n=0,bad=[];b.disabled=true;b.textContent="Baixando 0 de "+sel.length+"…";
+    Promise.all(sel.map(function(x){
+      if(!x.drive)return Promise.resolve();
+      return DRV.text(x.drive).then(function(t){
+        var tx=String(t||"").replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").trim();
+        /* o documento costuma come\u00E7ar com o pr\u00F3prio t\u00EDtulo: tira essa linha do texto lido */
+        var nm=function(v){return String(v||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()};
+        var first=tx.split("\n")[0];
+        if(first&&(nm(first)===nm(x.drive.name.replace(/\.(docx|pdf|txt|md)$/i,""))||nm(first)===nm(x.title)))tx=tx.slice(first.length).trim();
+        if(!x.title.trim()&&first)x.title=first.trim().slice(0,120);
+        x.text=tx;x.drive=null;
+      },function(){bad.push(x.title||"sem nome")})
+        .then(function(){n++;b.textContent="Baixando "+n+" de "+sel.length+"…"});
+    })).then(function(){
+      I.items=I.items.filter(function(x){return !x.on||!x.drive});
+      if(bad.length)toast("Não consegui baixar: "+bad.join(", "));
+      I.count();
+      if(I.items.some(function(x){return x.on}))I.save();
+    });
+    return;
+  }
   C.flush();
-  var made=addScripts(pick,$("#impGroup").value.trim().slice(0,40));
+  var g0=$("#impGroup").value.trim().slice(0,40),byG={},made=[];
+  sel.forEach(function(x){var g=x.grupo||g0;(byG[g]=byG[g]||[]).push({title:x.title.trim(),text:x.text})});
+  /* ordem da lista: o primeiro escolhido fica em cima */
+  Object.keys(byG).reverse().forEach(function(g){made=addScripts(byG[g],g).concat(made)});
   toast(made.length===1?"1 roteiro importado":made.length+" roteiros importados");
   C.sel=made[0].id;ls.set("tp:sel",C.sel);C.loadEditor();C.renderStore();
-  impText.value="";I.items=[];I.close();
+  impText.value="";I.items=[];$("#drvUrl").value="";DRV.msg("");I.close();
   if(window.innerWidth<980)C.setTab("list");
 };
 $("#cImp").addEventListener("click",I.open);

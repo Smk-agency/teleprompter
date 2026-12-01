@@ -68,6 +68,13 @@ Depois é só abrir pelo ícone **Teleprompter** na tela inicial. Arquivos envol
 - **Gravado, próximo roteiro** continua na mesma pasta. Só quando ela acaba passa para as outras.
 - Em **Ordem gravada**, a lista fica sem pastas, na sequência em que foram gravados.
 
+## Importar de uma pasta do Google Drive
+
+Em Importar, cole o link da pasta (compartilhada como "Qualquer pessoa com o link") e toque em Ver roteiros.
+O app lista os Google Docs, Word, PDF e .txt da pasta e das subpastas. Você desmarca o que não vai gravar,
+e cada roteiro entra numa pasta do app com o mesmo nome da subpasta do Drive.
+Usa a chave `Importar do Drive` do projeto `teleprompter-smk`, que só acessa a API do Drive e só funciona no endereço do app.
+
 ## Importar vários roteiros
 
 Em **Roteiros › Importar › Escolher arquivos**, selecione vários arquivos de uma vez (Word `.docx`, PDF ou `.txt`).
