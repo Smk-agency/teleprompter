@@ -777,13 +777,44 @@ dialog.modal::backdrop{background:rgba(3,5,12,.55);-webkit-backdrop-filter:blur(
   background:linear-gradient(135deg,rgba(79,123,255,.16),rgba(122,92,255,.12));border:1px solid rgba(124,150,255,.35);color:#DCE3FF;font-size:.92rem}
 .plano.bad{background:linear-gradient(135deg,rgba(255,120,80,.18),rgba(255,80,140,.12));border-color:rgba(255,140,120,.45);color:#FFE2D8}
 body.bloq #cNew,body.bloq #cNew2,body.bloq #cImp,body.bloq #cImp2,body.bloq #cDone,body.bloq #cSend,body.bloq .grp-add{opacity:.45}
-.pay-price{margin:0;display:flex;align-items:baseline;gap:8px}
-.pay-price b{font-size:2rem;font-weight:800}
-.pay-price span{color:var(--muted)}
-.pay-inc{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;color:var(--muted)}
-.payd .steps li{line-height:1.5}
-.payd .steps code{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:2px 8px;overflow-wrap:anywhere}
-.payd .steps .btn{margin-left:6px;vertical-align:middle;min-height:34px}
+dialog.payd{width:min(440px,calc(100vw - 24px))}
+.payd .mwrap{position:relative}
+.pay-x{position:absolute;top:12px;right:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink);font-size:1.4rem;line-height:1;display:grid;place-items:center}
+.pay-x:hover{background:rgba(255,255,255,.12)}
+.pay-body{padding:0 0 18px;gap:16px}
+.pay-hero{padding:28px 22px 20px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,rgba(122,92,255,.35),transparent 70%);border-bottom:1px solid var(--line)}
+.pay-tag{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line2);font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.pay-hero h2{margin:12px 0 6px;font-size:1.35rem}
+.pay-price{display:flex;align-items:flex-start;justify-content:center;gap:4px;margin:6px 0 2px}
+.pay-price .cur{font-size:1.1rem;font-weight:700;margin-top:10px;color:var(--muted)}
+.pay-price b{font-size:3.4rem;line-height:1;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pay-price .per{align-self:flex-end;margin-bottom:8px;color:var(--muted);font-weight:600}
+.pay-sub{margin:0;color:var(--muted);font-size:.88rem}
+.pay-inc{list-style:none;margin:0;padding:0 22px;display:grid;gap:9px}
+.pay-inc li{display:flex;gap:10px;align-items:flex-start;font-size:.94rem}
+.pay-inc li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;background:rgba(60,200,140,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237DEBB8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/13px no-repeat}
+.pay-steps{display:flex;flex-direction:column;gap:10px;padding:0 22px}
+.pay-step{display:flex;gap:12px;padding:14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.pay-step .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:800;font-size:.85rem}
+.pay-step .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.pay-step .c b{font-size:.98rem}
+.pay-step .c small{color:var(--muted);font-size:.84rem}
+.pay-key{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(3,6,14,.5);border:1px dashed var(--line2)}
+.pay-key code{flex:1;min-width:0;font-size:1rem;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;color:var(--ink)}
+.pay-key .btn{min-height:36px;flex:none}
+.pay-step .btn.full{width:100%;min-height:46px;text-decoration:none}
+.btn.wa{background:#25D366;border-color:transparent;color:#06301A;font-weight:800}
+.btn.wa:hover:not(:disabled){background:#2FE075}
+.pay-note{margin:0 22px;padding:10px 12px;border-radius:12px;background:rgba(60,200,140,.1);border:1px solid rgba(60,200,140,.28);color:#C9F5E2;font-size:.88rem;line-height:1.45;text-align:center}
+@media (max-width:480px){
+  .pay-hero{padding:24px 16px 16px}
+  .pay-inc,.pay-steps{padding:0 14px}
+  .pay-note{margin:0 14px}
+  .pay-step{padding:12px;gap:10px}
+  .pay-key{padding:5px 5px 5px 10px}
+  .pay-key code{font-size:.95rem}
+}
+.pay-note.wait{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--muted)}
 .adm-h{margin:6px 0 0;font-size:1rem}
 .adm-cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:600px){.adm-cfg{grid-template-columns:1fr}}
@@ -922,7 +953,7 @@ body.bloq #cNew,body.bloq #cNew2,body.bloq #cImp,body.bloq #cImp2,body.bloq #cDo
 
   <div class="card lockbox" id="lockBox" hidden>
     <h2>Sua assinatura não está ativa</h2>
-    <p class="note">O teste grátis de 7 dias terminou. Assine o Teleprompter Remoto para voltar a usar tudo: seus roteiros, pastas e o controle da tela continuam guardados e voltam assim que o pagamento for liberado.</p>
+    <p class="note">O teste grátis de 7 dias terminou. Assine o Teleprompter Remoto para voltar a usar tudo. Seus roteiros e pastas continuam guardados e voltam em poucos minutos depois do pagamento.</p>
     <div class="ph-b"><button class="btn primary" id="lockGo" type="button">Assinar</button><button class="btn ghost" id="lockOut" type="button">Sair da conta</button></div>
   </div>
   <div class="plano" id="plano" hidden><span id="planoT"></span><button class="btn primary sm" id="planoGo" type="button">Assinar</button></div>
@@ -1106,17 +1137,22 @@ body.bloq #cNew,body.bloq #cNew2,body.bloq #cImp,body.bloq #cImp2,body.bloq #cDo
 <!-- ============ Assinar ============ -->
 <dialog class="modal payd" id="payD" aria-labelledby="payH">
   <div class="mwrap">
-    <div class="mhead"><h2 id="payH">Assinar o Teleprompter Remoto</h2><button class="btn ghost sm" id="payX" type="button">Fechar</button></div>
-    <div class="mbody">
-      <p class="pay-price"><b id="payPreco">R$ 29</b> <span>por mês</span></p>
+    <button class="pay-x" id="payX" type="button" aria-label="Fechar">×</button>
+    <div class="mbody pay-body">
+      <div class="pay-hero">
+        <span class="pay-tag">Teleprompter Remoto</span>
+        <h2 id="payH">Assine e grave sem limites</h2>
+        <div class="pay-price"><span class="cur" id="payCur">R$</span><b id="payVal">29</b><span class="per">/mês</span></div>
+        <p class="pay-sub">Sem fidelidade. Você paga mês a mês.</p>
+      </div>
       <ul class="pay-inc">
-        <li>Roteiros sem limite, com pastas e ordem gravada</li>
-        <li>Controle remoto com a réplica da tela de leitura</li>
-        <li>Importar do Google Drive, Word, PDF e texto</li>
-        <li>Tela sem conta, conectada por código</li>
+        <li>Roteiros sem limite, com pastas</li>
+        <li>Controle remoto com a réplica da tela</li>
+        <li>Importar do Google Drive, Word e PDF</li>
+        <li>Ordem gravada e tela conectada por código</li>
       </ul>
-      <ol class="steps" id="paySteps"></ol>
-      <p class="note" id="payNote"></p>
+      <div class="pay-steps" id="paySteps"></div>
+      <p class="pay-note" id="payNote"></p>
     </div>
   </div>
 </dialog>
@@ -1194,7 +1230,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-12-01f"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01g"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -2926,27 +2962,41 @@ function waNum(v){var d=String(v||"").replace(/\D/g,"");if(d.length>=10&&d.lengt
 /* ---------- janela de assinar ---------- */
 var PAY={};
 PAY.open=function(){
-  var c=PLANO.cfg||{},ol=$("#paySteps"),em=AUTH.user&&AUTH.user.email||"";
-  ol.textContent="";
-  $("#payPreco").textContent=String(c.preco||PRECO_PADRAO).slice(0,30);
-  var li=function(){var l=document.createElement("li");ol.appendChild(l);return l};
-  var link=/^https:\/\//i.test(String(c.link||""))?String(c.link):"";
-  if(link){
-    var l1=li();l1.appendChild(document.createTextNode("Pague pelo link de pagamento."));
-    var a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.className="btn primary sm";a.textContent="Abrir pagamento";l1.appendChild(a);
-  }
+  var c=PLANO.cfg||{},box=$("#paySteps"),em=AUTH.user&&AUTH.user.email||"";
+  box.textContent="";
+  /* preço: aceita "29", "29,90" ou "R$ 29" */
+  var pr=String(c.preco||"").trim()||PRECO_PADRAO,m=pr.match(/^(R\$)?\s*([\d.,]+)\s*$/i);
+  $("#payCur").textContent=m?"R$":"";$("#payVal").textContent=m?m[2]:pr.slice(0,30);
+  var link=/^https:\/\//i.test(String(c.link||""))?String(c.link):"",n=0;
+  var step=function(title,sub){
+    var s=document.createElement("div");s.className="pay-step";
+    var k=document.createElement("span");k.className="n";k.textContent=String(++n);
+    var cc=document.createElement("div");cc.className="c";
+    var b=document.createElement("b");b.textContent=title;cc.appendChild(b);
+    if(sub){var sm=document.createElement("small");sm.textContent=sub;cc.appendChild(sm)}
+    s.appendChild(k);s.appendChild(cc);box.appendChild(s);return cc;
+  };
   if(c.pix){
-    var l2=li();l2.appendChild(document.createTextNode((link?"Ou pague":"Pague")+" por Pix. Chave: "));
-    var k=document.createElement("code");k.textContent=String(c.pix);l2.appendChild(k);
-    var cp=document.createElement("button");cp.type="button";cp.className="btn sm ic ic-copy";cp.textContent="Copiar";cp.addEventListener("click",function(){copyTxt(String(c.pix),cp)});l2.appendChild(cp);
+    var c1=step("Pague por Pix","Copie a chave e cole no app do seu banco.");
+    var kb=document.createElement("div");kb.className="pay-key";
+    var code=document.createElement("code");code.textContent=String(c.pix);
+    var cp=document.createElement("button");cp.type="button";cp.className="btn sm ic ic-copy";cp.textContent="Copiar";
+    cp.addEventListener("click",function(){copyTxt(String(c.pix),cp)});
+    kb.appendChild(code);kb.appendChild(cp);c1.appendChild(kb);
+  }
+  if(link){
+    var c2=step(c.pix?"Ou pague com cartão":"Pague pelo link",c.pix?"Pelo link de pagamento.":"");
+    var a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.className="btn primary full";a.textContent="Abrir pagamento";c2.appendChild(a);
   }
   if(c.whats&&(link||c.pix)){
-    var l3=li();l3.appendChild(document.createTextNode("Mande o comprovante pelo WhatsApp, junto com o e-mail da sua conta: "+em+"."));
-    var w=document.createElement("a");w.className="btn sm";w.target="_blank";w.rel="noopener";
+    var c3=step("Envie o comprovante","O e-mail da sua conta já vai junto na mensagem.");
+    var w=document.createElement("a");w.className="btn wa full";w.target="_blank";w.rel="noopener";
     w.href="https://wa.me/"+waNum(c.whats)+"?text="+encodeURIComponent("Olá! Paguei a assinatura do Teleprompter Remoto. E-mail da minha conta: "+em);
-    w.textContent="Abrir WhatsApp";l3.appendChild(w);
+    w.textContent="Enviar pelo WhatsApp";c3.appendChild(w);
   }
-  $("#payNote").textContent=(link||c.pix)?"Depois do pagamento, sua conta é liberada em até 1 dia útil, e o app atualiza sozinho. Seus roteiros continuam todos guardados.":"As formas de pagamento ainda estão sendo configuradas. Fale com quem te indicou o app para assinar.";
+  var ok=!!(link||c.pix),note=$("#payNote");
+  note.classList.toggle("wait",!ok);
+  note.textContent=ok?"Sua conta é liberada em poucos minutos depois do comprovante. O app atualiza sozinho, sem precisar sair.":"As formas de pagamento ainda estão sendo configuradas. Fale com quem te indicou o app para assinar.";
   var d=$("#payD");if(d.showModal)d.showModal();else d.setAttribute("open","");
 };
 $("#payX").addEventListener("click",function(){var d=$("#payD");if(d.close)d.close();else d.removeAttribute("open")});
