@@ -1230,7 +1230,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-12-01g"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01h"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -2985,8 +2985,9 @@ PAY.open=function(){
     kb.appendChild(code);kb.appendChild(cp);c1.appendChild(kb);
   }
   if(link){
-    var c2=step(c.pix?"Ou pague com cartão":"Pague pelo link",c.pix?"Pelo link de pagamento.":"");
-    var a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.className="btn primary full";a.textContent="Abrir pagamento";c2.appendChild(a);
+    var mp=/mpago\.la|mercadopago\./i.test(link);
+    var c2=step(c.pix?"Ou pague com cartão":"Faça o pagamento",mp?"Cartão de crédito, Pix ou saldo do Mercado Pago.":(c.pix?"Pelo link de pagamento.":"Pelo link de pagamento seguro."));
+    var a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.className="btn primary full";a.textContent=mp?"Pagar pelo Mercado Pago":"Abrir pagamento";c2.appendChild(a);
   }
   if(c.whats&&(link||c.pix)){
     var c3=step("Envie o comprovante","O e-mail da sua conta já vai junto na mensagem.");
