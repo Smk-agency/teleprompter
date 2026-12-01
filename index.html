@@ -1194,7 +1194,7 @@ var ls={
 var DEVICE="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); // um por aba, para duas abas do mesmo navegador se enxergarem
 
 /* ---------- Regras compartilhadas ---------- */
-var APP_VER="2026-12-01e"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
+var APP_VER="2026-12-01f"; /* troque a cada publicação: telas e controles abertos se atualizam sozinhos */
 var DEF={size:56,speed:7,margin:6,align:"center",mirror:false,flip:false,countdown:true,guide:34,kind:"tablet"};
 /* Tipos de tela de leitura: cada um ajusta tamanho do texto, margem e altura da linha de leitura.
    Depois de escolher, tudo continua ajustável no controle. */
@@ -1528,17 +1528,18 @@ ready.then(function(ok){
   store.mode="db";
   PLANO.start();
   /* roteiros só abrem com teste ou assinatura em dia (as regras do Firebase também exigem isso) */
-  var sub=null,t=0,migrou=false;
+  var sub=null,t=0,migrou=false,tent=0;
   var syncStore=function(){
     var on=PLANO.ativo();
     if(on&&!sub){
       t=setTimeout(function(){if(!store.loaded){store.slow=true;fire("store")}},10000);
       sub=fdb.collection(ROOT+"/scripts").onSnapshot(function(snap){
         store.scripts=snap.docs.map(function(d){var x=d.data()||{};return{id:d.id,title:String(x.title||""),text:String(x.text||""),updated:num(x.updated,0),done:num(x.done,0),pos:num(x.pos,0),grupo:String(x.grupo||"").slice(0,40)}});
-        store.loaded=true;store.slow=false;clearTimeout(t);
+        store.loaded=true;store.slow=false;clearTimeout(t);tent=0;
         fire("store");
       },function(e){
         clearTimeout(t);sub=null;
+        if(/permission/.test(e&&e.code||"")&&PLANO.ativo()&&tent<4){tent++;setTimeout(syncStore,1500*tent);return}
         /* o plano venceu com o app aberto: só esconde os roteiros */
         if(/permission/.test(e&&e.code||"")&&!PLANO.ativo()){store.scripts=[];store.loaded=false;fire("store");return}
         netFail(e);useLocal();
@@ -2900,7 +2901,8 @@ PLANO.ativo=function(){var k=PLANO.state().k;return k==="admin"||k==="pago"||k==
 PLANO.start=function(){
   var u=AUTH.user;if(!u||!fdb)return;
   var pref=fdb.doc("perfis/"+u.uid);
-  pref.onSnapshot(function(s){
+  pref.onSnapshot({includeMetadataChanges:true},function(s){
+    if(s.metadata.hasPendingWrites)return;
     if(!s.exists){
       if(!PLANO.criando){PLANO.criando=true;
         pref.set({criado:firebase.firestore.FieldValue.serverTimestamp(),email:String(u.email||"").slice(0,200),nome:String(u.displayName||"").slice(0,120)}).catch(function(e){console.warn("Perfil:",e)});
