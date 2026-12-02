@@ -25,6 +25,12 @@ Ao escolher **Tela de leitura**, o app pergunta o tipo de tela e ajusta tamanho 
 A opção **Teleprompter com vidro** liga o texto espelhado. A opção **De cabeça pra baixo** gira o texto 180° para aparelhos montados invertidos; ligada junto com o espelho, vira só o espelho vertical. Dá para trocar no controle (**De cabeça pra baixo**) ou no botão **Girar** da tela de leitura. O aparelho lembra o tipo escolhido.
 No controle, **Tipo de tela** troca o tipo a distância e **Altura da linha de leitura** move a linha para perto da câmera.
 
+## Gravar com este celular (um aparelho só)
+
+Na escolha de modo, "Gravar com este celular": a câmera frontal ocupa a tela e o roteiro rola numa faixa no topo, perto da lente.
+O botão vermelho conta 3 segundos e grava vídeo e som (sem o texto). Tocar no texto pausa; arrastar move.
+No fim, "Salvar vídeo" abre o compartilhar do celular (salvar na galeria, WhatsApp etc.) ou baixa o arquivo. O vídeo não vai para a internet.
+
 ## Mover o texto
 
 - O quadro **Agora na tela** do controle é uma cópia exata da tela de leitura, com o mesmo tamanho de tela, fonte, margem e linha de leitura, só que em escala. Ele mostra o texto inteiro do jeito que a pessoa está vendo.
